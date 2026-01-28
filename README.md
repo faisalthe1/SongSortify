@@ -44,12 +44,12 @@
 > - Spotify account login and authentication  
 > - Retrieval of user’s liked songs using the Spotify API  
 > - Dynamic category generation based on genres present in the user’s liked songs  
-> - User selection of desired playlist types such as Hip-Hop, Pop, K-Pop, EDM, Chill, and Bedroom/Lo-fi  
+> - User selection of desired playlist types such as Hip-Hop, Pop, K-Pop, EDM, Chill, Sad, and Bedroom/Lo-fi  
 > - Automatic sorting of songs into corresponding playlists  
 > - Playlist creation and integration directly into Spotify  
 > - User account system stored in a SQL database  
 >
-> This project includes API integration, database management, automated data processing, and a user-friendly interface, making it sufficiently complex for a team-based development project within the allotted timeframe.
+> This project includes API integration, database management, automated data processing, and a user-friendly interface.
 
  > ## Phase II
  > In addition to completing the "User Interface Specification" and "Class Diagram" sections below, you will need to:
