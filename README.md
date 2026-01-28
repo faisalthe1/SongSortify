@@ -23,16 +23,34 @@
 > * All project phases are to be submitted to this GitHub repository. You should modify this README file to reflect the different phases of the project. In addition, you should regularly hold sprint meetings with your group. You will need to hold two to three scrum/check-in meetings with your lab TA/reader at different times in addition to the final demo.
 
 ## Project Description
- > Your project description should summarize the project you are proposing. Be sure to include:
- > * Why is it important or interesting to you?
- > * What languages/tools/technologies do you plan to use? (This list may change over the course of the project)
- > * What will be the input/output of your project?
- > * What are the features that the project provides?
- > This description should be in enough detail that the TA/instructor can determine the complexity of the project and if it is sufficient for the team members to complete in the time allotted. 
- > 
- > You also need to set up an empty project board using GitHub projects (board view with columns for a scrum board). Make sure you add the board under your project repository. You should also add a `Product Backlog` and an `In testing` column. Please also rename the `TODO` column to `Sprint Backlog` and the `In Progress` column to `In Development`. All columns should be in the right order.
-> 
-> Finally, one member from your team needs to submit the Project Group Signups form (link available on Canvas) to provide a link to your team's project repository before the deadline for this porposal phase.
+
+> Song Sortify is a mobile application that connects to a user’s Spotify account and automatically organizes their liked songs into custom playlists based on genre and overall “vibe.” Many Spotify users accumulate hundreds or even thousands of liked songs over time, making it difficult to manually create organized playlists. This project automates that process and allows users to enjoy their music in a more structured and personalized way.
+>
+> **Why is it important or interesting to us?**  
+> This project is important and interesting to our team because we personally experience the challenge of having too many liked songs without the time or motivation to sort them into playlists. Music listening often becomes random instead of matching a specific mood or genre. Song Sortify solves this problem by instantly creating playlists that fit different vibes such as chill, upbeat, or specific genres like hip-hop or EDM.
+>
+> **Languages, tools, and technologies we plan to use:**  
+> - Backend: C++ or Python  
+> - Mobile Development: Swift (for iOS) or a web-based interface  
+> - Frontend/UI: HTML, CSS, and possibly JavaScript  
+> - Database: SQL for storing user account information and Spotify-related data  
+> - APIs: Spotify Web API for retrieving liked songs and creating playlists  
+>
+> **Input / Output:**  
+> - Input: User’s Spotify account authentication, liked songs retrieved from Spotify, and user-selected playlist categories (genres or vibes)  
+> - Output: Automatically generated Spotify playlists based on selected categories, integrated directly into the user’s Spotify account  
+>
+> **Features provided by the project:**  
+> - Spotify account login and authentication  
+> - Retrieval of user’s liked songs using the Spotify API  
+> - Dynamic category generation based on genres present in the user’s liked songs  
+> - User selection of desired playlist types such as Hip-Hop, Pop, K-Pop, EDM, Chill, and Bedroom/Lo-fi  
+> - Automatic sorting of songs into corresponding playlists  
+> - Playlist creation and integration directly into Spotify  
+> - User account system stored in a SQL database  
+>
+> This project includes API integration, database management, automated data processing, and a user-friendly interface, making it sufficiently complex for a team-based development project within the allotted timeframe.
+
  > ## Phase II
  > In addition to completing the "User Interface Specification" and "Class Diagram" sections below, you will need to:
  > * Create an "Epic" (note) for each feature. Place these epics in the `Product Backlog` column
