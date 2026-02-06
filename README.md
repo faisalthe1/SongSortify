@@ -17,7 +17,7 @@
 > This project is important and interesting to our team because we personally experience the challenge of having too many liked songs without the time or motivation to sort them into playlists. Music listening often becomes random instead of matching a specific mood or genre. Song Sortify solves this problem by instantly creating playlists that fit different vibes such as chill, upbeat, or specific genres like hip-hop or EDM.
 >
 > **Languages, tools, and technologies we plan to use:**  
-> - Backend: C++ or Python  
+> - Backend: Python  
 > - Mobile Development: Swift (for iOS) or a web-based interface  
 > - Frontend/UI: HTML, CSS, and possibly JavaScript  
 > - Database: SQL for storing user account information and Spotify-related data  
