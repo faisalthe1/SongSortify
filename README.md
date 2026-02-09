@@ -61,7 +61,7 @@ The Settings option allows users to manage their account, including deleting the
 ### Screen Layouts
 ## Opening Page
 > ![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
-> The Opening Page is displayed after a user logs in or creates an account. It prompts users to connect their Spotify account. The screen includes a brief description of the app’s purpose and a Connect Spotify button required to proceed.
+> The Opening Page introduces Song Sortify and allows users to create an account by connecting their Spotify account. The screen displays a brief description of the app’s purpose, and a Connect Spotify button that enables users to access the app’s features.
 ## Home Page
 > ![Home Page](assets/README-images/ScreenLayouts/HomePage.png)
 > The Home Page serves as the main dashboard. It displays the user’s name, number of liked songs, and existing mixes (playlists created with the app). A Create New Mix button allows users to begin sorting their music, while icons provide access to account settings and profile options.
