@@ -59,7 +59,6 @@ From the Dashboard, users can access core features of the app. Using the Sort bu
 The Settings option allows users to manage their account, including deleting their account, clearing playlists, or disconnecting Spotify. Users can log out at any time, returning them to the login screen.
 
 ### Screen Layouts
-> Include the layout of each of your screens. The layout should describe the screen’s major components such as menus and prompts for user inputs and expected output, or any graphical user interface components if applicable (e.g. buttons, text boxes, etc). Explain what is on the layout, and the purpose of each menu item, button, etc. If many screens share the same layout, start by describing the general layout and then list the screens that will be using that layout and the differences between each of them.
 ## Opening Page
 > ![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
 > The Opening Page is displayed after a user logs in or creates an account. It prompts users to connect their Spotify account. The screen includes a brief description of the app’s purpose and a Connect Spotify button required to proceed.
