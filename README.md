@@ -62,12 +62,16 @@ The Settings option allows users to manage their account, including deleting the
 > Include the layout of each of your screens. The layout should describe the screen’s major components such as menus and prompts for user inputs and expected output, or any graphical user interface components if applicable (e.g. buttons, text boxes, etc). Explain what is on the layout, and the purpose of each menu item, button, etc. If many screens share the same layout, start by describing the general layout and then list the screens that will be using that layout and the differences between each of them.
 ## Opening Page
 > ![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
+> The Opening Page is displayed after a user logs in or creates an account. It prompts users to connect their Spotify account. The screen includes a brief description of the app’s purpose and a Connect Spotify button required to proceed.
 ## Home Page
 > ![Home Page](assets/README-images/ScreenLayouts/HomePage.png)
+> The Home Page serves as the main dashboard. It displays the user’s name, number of liked songs, and existing mixes (playlists created with the app). A Create New Mix button allows users to begin sorting their music, while icons provide access to account settings and profile options.
 ## Playlist Category Options Page
 > ![Playlist Category Options Page](assets/README-images/ScreenLayouts/CategoryOptions.png)
+> This screen allows users to define how their music will be organized. Users can select sorting categories such as Vibe, Genre, Year, or Artist using visual cards and toggles. A Generate Mix button applies the selected filters to create a playlist.
 ## Results Page
 > ![Results Page](assets/README-images/ScreenLayouts/Results.png)
+> The Results Page displays the generated playlist, including playlist details and a preview of the songs. Users can review the results and use the Save to Spotify button to publish the playlist directly to their Spotify account.
 
 ## Class Diagram
  > Include a **class diagram(s)** for your project and a **description** of the diagram(s). Your class diagram(s) should include all the main classes you plan for the project. This should be in sufficient detail that another group could pick up the project this point and successfully complete it. Use proper UML notation (as discussed in the course slides).
