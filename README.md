@@ -97,7 +97,33 @@ The Settings option allows users to manage their account, including deleting the
  ## Screenshots
  > Screenshots of the input/output after running your application
  ## Installation/Usage
- > Instructions on installing and running your application
+
+ ### Prerequisites
+ - [Node.js](https://nodejs.org/) (v18 or higher)
+ - [npm](https://www.npmjs.com/)
+ - [Expo Go](https://expo.dev/go) installed on your iOS or Android device
+
+ ### Installing Dependencies
+ 1. Clone the repository and navigate into the app folder:
+    ```bash
+    git clone <repo-url>
+    cd SongSortify
+    ```
+ 2. Install all dependencies:
+    ```bash
+    npm install --legacy-peer-deps
+    ```
+
+ ### Running the App
+ 1. Start the Expo development server:
+    ```bash
+    npx expo start
+    ```
+ 2. A QR code will appear in your terminal.
+    - **iOS:** Open your camera app and scan the QR code.
+    - **Android:** Open the Expo Go app and scan the QR code.
+ 3. The app will load on your device automatically.
+
  ## Testing
  > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
  
