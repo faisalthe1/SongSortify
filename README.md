@@ -102,6 +102,23 @@ The Settings option allows users to manage their account, including deleting the
  - [Node.js](https://nodejs.org/) (v18 or higher)
  - [npm](https://www.npmjs.com/)
  - [Expo Go](https://expo.dev/go) installed on your iOS or Android device
+ - A [Spotify account](https://www.spotify.com/)
+
+ ### Spotify API Setup
+ 1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in
+ 2. Click **Create App** and fill in the following:
+    - **App name:** Song Sortify
+    - **App description:** anything
+    - **Redirect URI:** `exp://localhost:8081`
+    - Check **Web API**
+ 3. Click **Save**
+ 4. Open your app in the dashboard, go to **Settings**, and copy your **Client ID**
+ 5. Inside the `SongSortify` folder, create a file called `.env` and add:
+    ```
+    EXPO_PUBLIC_SPOTIFY_CLIENT_ID=your_client_id_here
+    ```
+    Replace `your_client_id_here` with the Client ID you copied
+ 6. In your Spotify app settings, add your device's local IP as a Redirect URI (e.g. `exp://10.13.230.36:8081`). You can find this IP in the terminal when you run `npx expo start`
 
  ### Installing Dependencies
  1. Navigate into the app folder:
