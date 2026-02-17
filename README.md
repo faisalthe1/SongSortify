@@ -18,8 +18,8 @@
 >
 > **Languages, tools, and technologies we plan to use:**  
 > - Backend: Python  
-> - Mobile Development: Swift (for iOS) or a web-based interface  
-> - Frontend/UI: HTML, CSS, and possibly JavaScript  
+> - Mobile Development: Expo Go and React Native  
+> - Frontend/UI: HTML, CSS, and JavaScript  
 > - Database: SQL for storing user account information and Spotify-related data  
 > - APIs: Spotify Web API for retrieving liked songs and creating playlists  
 >
@@ -104,9 +104,8 @@ The Settings option allows users to manage their account, including deleting the
  - [Expo Go](https://expo.dev/go) installed on your iOS or Android device
 
  ### Installing Dependencies
- 1. Clone the repository and navigate into the app folder:
+ 1. Navigate into the app folder:
     ```bash
-    git clone <repo-url>
     cd SongSortify
     ```
  2. Install all dependencies:
