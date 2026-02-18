@@ -7,7 +7,10 @@ export default function SettingsScreen({navigation}) {
             <TouchableOpacity onPress={() => navigation.navigate('Home')}>
                 <MaterialIcons name="arrow-back-ios" size={35} color="#4d4a4a"></MaterialIcons>
                 </TouchableOpacity>
-            <Text style={styles.text}>Log Out</Text>
+
+            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+                <Text style={styles.text}>Logout</Text>
+            </TouchableOpacity>
         </View>
     )   
 }
