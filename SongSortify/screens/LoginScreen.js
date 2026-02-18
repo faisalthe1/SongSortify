@@ -44,7 +44,7 @@ export default function LoginScreen() {
       >
         <Text style={styles.buttonText}>Connect Spotify</Text>
       </TouchableOpacity>
-      <StatusBar style='auto' />
+      <StatusBar style='light' />
     </View>
   );
 }
