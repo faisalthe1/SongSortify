@@ -110,7 +110,7 @@ The Settings option allows users to manage their account, including deleting the
     - **App name:** Song Sortify
     - **App description:** anything
     - **Redirect URI:** `exp://localhost:8081`
-    - Check **Web API**
+    - Check **Web API** (MAKE SURE YOU HAVE SPOTIFY PREMIUM)
  3. Click **Save**
  4. Open your app in the dashboard, go to **Settings**, and copy your **Client ID**
  5. Inside the `SongSortify` folder, create a file called `.env` and add:
