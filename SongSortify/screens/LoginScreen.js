@@ -1,11 +1,13 @@
 import { StatusBar } from 'expo-status-bar'; // status bar of the phone
-import { StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native'; // css, text, containers, buttons, alerts
+import { StyleSheet, Text, View, TouchableOpacity, Alert, Image } from 'react-native'; // css, text, containers, buttons, alerts
 import { useEffect } from 'react'; // runs code when something changes
 import * as AuthSession from 'expo-auth-session'; //imports Oauth 
-import { useSpotifyAuth, saveTokens } from './services/SpotifyAuth'; // imports functions from SpotifyAuth.js
+import { useSpotifyAuth, saveTokens } from '../services/SpotifyAuth'; // imports functions from SpotifyAuth.js
 
-export default function App() {
+export default function LoginScreen() {
   const { request, response, promptAsync } = useSpotifyAuth(); // calls function from SpotifyAuth.js
+
+  const logo = require('../assets/SongSortifyLogo.png')
 
   useEffect(() => { // whenever spotify sends something back, the login is successful
     if (response?.type === 'success') {
@@ -30,13 +32,17 @@ export default function App() {
   }, [response]);
   return (
     <View style={styles.container}>
-      <Text>Connect your Spotify Account:</Text>
+    <Image source={logo} style={styles.logo} />
+      <Text style={styles.title}>Song Sortify</Text>
+      <Text style={styles.textDesc}>
+        Automatically organize your liked songs into{'\n'}custom playlists based on vibe.
+      </Text>
       <TouchableOpacity
         style={styles.button}
         disabled={!request}
         onPress={() => promptAsync()}
       >
-        <Text style={styles.buttonText}>Connect</Text>
+        <Text style={styles.buttonText}>Connect Spotify</Text>
       </TouchableOpacity>
       <StatusBar style='auto' />
     </View>
@@ -46,8 +52,44 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
   },
+
+  logo: {
+    width: 300,
+    height: 300,
+    resizeMode: 'contain',
+    marginBottom: -80,
+  },
+
+  title: {
+    color: '#fff',
+    fontSize: 32,
+    fontWeight: 'bold',
+    marginBottom: 14,
+  },
+
+  textDesc: {
+    color: '#979494',
+    textAlign: 'center',
+    fontSize: 16,
+    width: '75%',
+    marginBottom: 30,
+  },
+
+  buttonText: {
+    color: '#000',
+    fontSize: 18,
+  },
+
+  button: {
+    backgroundColor: '#1DB954',
+    paddingVertical: 20,
+    paddingHorizontal: 40,
+    borderRadius: 30,
+    width: '70%',
+    alignItems: 'center',
+  }
 });
