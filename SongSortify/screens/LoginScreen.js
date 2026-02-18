@@ -4,8 +4,8 @@ import { useEffect } from 'react'; // runs code when something changes
 import * as AuthSession from 'expo-auth-session'; //imports Oauth 
 import { useSpotifyAuth, saveTokens } from '../services/SpotifyAuth'; // imports functions from SpotifyAuth.js
 
-export default function LoginScreen() {
-  const { request, response, promptAsync } = useSpotifyAuth(); // calls function from SpotifyAuth.js
+export default function LoginScreen({ navigation }) {
+  const { request, response, promptAsync, redirectUri } = useSpotifyAuth(); // calls function from SpotifyAuth.js
 
   const logo = require('../assets/SongSortifyLogo.png')
 
@@ -19,12 +19,13 @@ export default function LoginScreen() {
           clientId: process.env.EXPO_PUBLIC_SPOTIFY_CLIENT_ID,
           code,
           extraParams: { code_verifier: request.codeVerifier },
-          redirectUri: AuthSession.makeRedirectUri(),
+          redirectUri: redirectUri,
         },
         { tokenEndpoint: 'https://accounts.spotify.com/api/token' }
       ).then(async (tokenResponse) => { // saves the auth tokens if its successful, and shows an alert
         await saveTokens(tokenResponse.accessToken, tokenResponse.refreshToken);
         Alert.alert('Success', 'Connected to your Spotify Account!');
+        navigation.navigate('Home');
       }).catch((err) => { // catches errors
         Alert.alert('Error', 'Failed to connect: ' + err.message);
       });
