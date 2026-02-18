@@ -1,5 +1,10 @@
-import { Easing } from 'react-native-reanimated';
-// for the color palette
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View, TouchableOpacity, Alert, Image } from 'react-native';
+import { useEffect } from 'react';
+import * as AuthSession from 'expo-auth-session';
+import { useSpotifyAuth, saveTokens } from '../services/SpotifyAuth';
+
+// color pallete
 export const colors = {
   background: '#121212',
   backgroundAlt: '#0A0A0A',
@@ -33,7 +38,7 @@ export const radius = {
   xl: 20,
   pill: 999
 };
-// typography for the text
+
 export const typography = {
   hero: { fontSize: 36, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
   h1: { fontSize: 30, lineHeight: 36, fontWeight: '700' },
@@ -44,18 +49,95 @@ export const typography = {
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
   micro: { fontSize: 11, lineHeight: 14, fontWeight: '600', letterSpacing: 1.1 }
 };
-// animation for the animations
-export const animation = {
-  micro: 160,
-  screenEnter: 320,
-  sheet: 280,
-  listStagger: 50,
-  easingEnter: Easing.out(Easing.cubic),
-  easingExit: Easing.in(Easing.cubic),
-  spring: {
-    damping: 18,
-    stiffness: 220,
-    mass: 0.8
+
+
+// defines the login screen
+export default function LoginScreen() {
+  const { request, response, promptAsync } = useSpotifyAuth();
+  const logo = require('../assets/SongSortifyLogo.png');
+// runs token exchange whenever spotify auth response changes
+  useEffect(() => {
+    if (response?.type === 'success') {
+      const { code } = response.params;
+
+      AuthSession.exchangeCodeAsync(
+        {
+          clientId: process.env.EXPO_PUBLIC_SPOTIFY_CLIENT_ID,
+          code,
+          extraParams: { code_verifier: request.codeVerifier },
+          redirectUri: AuthSession.makeRedirectUri(),
+        },
+        { tokenEndpoint: 'https://accounts.spotify.com/api/token' }
+      )
+        .then(async (tokenResponse) => {
+          await saveTokens(tokenResponse.accessToken, tokenResponse.refreshToken);
+          Alert.alert('Success', 'Connected to your Spotify Account!');
+        })
+        .catch((err) => {
+          Alert.alert('Error', 'Failed to connect: ' + err.message);
+        });
+    }
+  }, [response]);
+
+  return (
+    <View style={styles.container}>
+      <Image source={logo} style={styles.logo} />
+      <Text style={styles.title}>Song Sortify</Text>
+      <Text style={styles.textDesc}>
+        Automatically organize your liked songs into{'\n'}custom playlists based on vibe.
+      </Text>
+
+      <TouchableOpacity style={styles.button} disabled={!request} onPress={() => promptAsync()}>
+        <Text style={styles.buttonText}>Connect Spotify</Text>
+      </TouchableOpacity>
+
+      <StatusBar style="light" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.backgroundAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  gestureThreshold: 56
-};
+
+  logo: {
+    width: 300,
+    height: 300,
+    resizeMode: 'contain',
+    marginBottom: -80,
+  },
+
+  title: {
+    color: colors.textPrimary,
+    ...typography.h1,
+    marginBottom: spacing.lg,
+  },
+
+  textDesc: {
+    color: colors.textSecondary,
+    textAlign: 'center',
+    ...typography.body,
+    width: '75%',
+    marginBottom: spacing.xxxl,
+  },
+
+  button: {
+    backgroundColor: colors.spotifyGreen,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.xxxl,
+    borderRadius: radius.pill,
+    width: '70%',
+    alignItems: 'center',
+  },
+
+  buttonText: {
+    color: colors.backgroundAlt,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+});
+
