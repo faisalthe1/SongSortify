@@ -103,8 +103,8 @@ The Settings option allows users to manage their account, including deleting the
  - [npm](https://www.npmjs.com/)
  - [Expo Go](https://expo.dev/go) installed on your iOS or Android device
  - A [Spotify account](https://www.spotify.com/)
- - [Last.fm Documentation][https://www.last.fm/api]
- - [Spotify API Documentation][https://developer.spotify.com/documentation/web-api]
+ - [Last.fm Documentation](https://www.last.fm/api)
+ - [Spotify API Documentation](https://developer.spotify.com/documentation/web-api)
 
  ### Spotify API Setup
  1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in
