@@ -3,66 +3,72 @@
 
 # Song Sortify (Spotify Playlist Sorter)
  
-> Authors:  
-> [Paolo Salazar](https://github.com/paoloprogram12)  
-> [Faisal Mushtaq](https://github.com/faisalthe1)  
-> [Moustafa Afif](https://github.com/mafif001)  
-> [Suraj Yarrapathruni](https://github.com/suraj2123)  
+Authors:  
+[Paolo Salazar](https://github.com/paoloprogram12)  
+[Faisal Mushtaq](https://github.com/faisalthe1)  
+[Moustafa Afif](https://github.com/mafif001)  
+[Suraj Yarrapathruni](https://github.com/suraj2123)  
 
 ## Project Description
 
  Song Sortify is a mobile application that connects to a user’s Spotify account and automatically organizes their liked songs into custom playlists based on genre and overall “vibe.” Many Spotify users accumulate hundreds or even thousands of liked songs over time, making it difficult to manually create organized playlists. This project automates that process and allows users to enjoy their music in a more structured and personalized way.
->
-> **Why is it important or interesting to us?**  
-> This project is important and interesting to our team because we personally experience the challenge of having too many liked songs without the time or motivation to sort them into playlists. Music listening often becomes random instead of matching a specific mood or genre. Song Sortify solves this problem by instantly creating playlists that fit different vibes such as chill, upbeat, or specific genres like hip-hop or EDM.
->
-> **Languages, tools, and technologies we plan to use:**  
-> - Backend: Python  
-> - Mobile Development: Expo Go and React Native  
-> - Frontend/UI: HTML, CSS, and JavaScript  
-> - Database: SQL for storing user account information and Spotify-related data  
-> - APIs: Spotify Web API for retrieving liked songs and creating playlists  
->
-> **Input / Output:**  
-> - Input: User’s Spotify account authentication, liked songs retrieved from Spotify, and user-selected playlist categories (genres or vibes)  
-> - Output: Automatically generated Spotify playlists based on selected categories, integrated directly into the user’s Spotify account  
->
-> **Features provided by the project:**  
-> - Spotify account login and authentication  
-> - Retrieval of user’s liked songs using the Spotify API  
-> - Dynamic category generation based on genres present in the user’s liked songs  
-> - User selection of desired playlist types such as Hip-Hop, Pop, K-Pop, EDM, Chill, Sad, and Bedroom/Lo-fi  
-> - Automatic sorting of songs into corresponding playlists  
-> - Playlist creation and integration directly into Spotify  
-> - User account system stored in a SQL database  
->
-> This project includes API integration, database management, automated data processing, and a user-friendly interface.
+
+**Why is it important or interesting to us?**  
+This project is important and interesting to our team because we personally experience the challenge of having too many liked songs without the time or motivation to sort them into playlists. Music listening often becomes random instead of matching a specific mood or genre. Song Sortify solves this problem by instantly creating playlists that fit different vibes such as chill, upbeat, or specific genres like hip-hop or EDM.
+
+**Languages, tools, and technologies we plan to use:**  
+- Backend: Python  
+- Mobile Development: Expo Go and React Native  
+- Frontend/UI: HTML, CSS, and JavaScript  
+- Database: SQL for storing user account information and Spotify-related data  
+- APIs: Spotify Web API for retrieving liked songs and creating playlists and Last.FM for labelling songs (Hip-Hop, Chill, 2000s, Artists, etc.)
+
+**Input / Output:**  
+- Input: User’s Spotify account authentication, liked songs retrieved from Spotify, and user-selected playlist categories (genres or vibes)  
+- Output: Automatically generated Spotify playlists based on selected categories, integrated directly into the user’s Spotify account  
+
+**Features provided by the project:**  
+- Spotify account login and authentication  
+- Retrieval of user’s liked songs using the Spotify API  
+- Dynamic category generation based on genres present in the user’s liked songs  
+- User selection of desired playlist types such as Hip-Hop, Pop, K-Pop, EDM, Chill, Sad, and Bedroom/Lo-fi  
+- Automatic sorting of songs into corresponding playlists  
+- Playlist creation and integration directly into Spotify  
+- User account system stored in a SQL database  
+
+This project includes API integration, database management, automated data processing, and a user-friendly interface.
 
 ## User Interface Specification
 
 ### Navigation Diagram
 ![User Interface Specification](assets/README-images/UserInterfaceSpecificationDiagram.png)
- > This diagram illustrates the overall user flow and screen navigation for the Song Sortify application. Users begin at the Login screen. New users are prompted to link their Spotify account, while existing users are taken directly to the Dashboard, which displays recent activity.
+
+This diagram illustrates the overall user flow and screen navigation for the Song Sortify application. Users begin at the Login screen. New users are prompted to link their Spotify account, while existing users are taken directly to the Dashboard, which displays recent activity.
 From the Dashboard, users can access core features of the app. Using the Sort button, they can define sorting rules (such as artist, genre, year, or vibe) to automatically organize their liked songs into playlists. Before finalizing, users can modify playlists by removing songs, then publish the playlist to Spotify and view the results.
 The Settings option allows users to manage their account, including deleting their account, clearing playlists, or disconnecting Spotify. Users can log out at any time, returning them to the login screen.
 
 ### Screen Layouts
 ## Opening Page
-> ![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
-> The Opening Page introduces Song Sortify and allows users to create an account by connecting their Spotify account. The screen displays a brief description of the app’s purpose, and a Connect Spotify button that enables users to access the app’s features.
+![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
+
+The Opening Page introduces Song Sortify and allows users to create an account by connecting their Spotify account. The screen displays a brief description of the app’s purpose, and a Connect Spotify button that enables users to access the app’s features.
 ## Home Page
-> ![Home Page](assets/README-images/ScreenLayouts/HomePage.png)
-> The Home Page serves as the main dashboard. It displays the user’s name, number of liked songs, and existing mixes (playlists created with the app). A Create New Mix button allows users to begin sorting their music, while icons provide access to account settings and profile options.
+![Home Page](assets/README-images/ScreenLayouts/HomePage.png)
+
+The Home Page serves as the main dashboard. It displays the user’s name, number of liked songs, and existing mixes (playlists created with the app). A Create New Mix button allows users to begin sorting their music, while icons provide access to account settings and profile options.
 ## Playlist Category Options Page
-> ![Playlist Category Options Page](assets/README-images/ScreenLayouts/CategoryOptions.png)
-> This screen allows users to define how their music will be organized. Users can select sorting categories such as Vibe, Genre, Year, or Artist using visual cards and toggles. A Generate Mix button applies the selected filters to create a playlist.
+![Playlist Category Options Page](assets/README-images/ScreenLayouts/CategoryOptions.png)
+
+This screen allows users to define how their music will be organized. Users can select sorting categories such as Vibe, Genre, Year, or Artist using visual cards and toggles. A Generate Mix button applies the selected filters to create a playlist.
 ## Results Page
-> ![Results Page](assets/README-images/ScreenLayouts/Results.png)
-> The Results Page displays the generated playlist, including playlist details and a preview of the songs. Users can review the results and use the Save to Spotify button to publish the playlist directly to their Spotify account.
+![Results Page](assets/README-images/ScreenLayouts/Results.png)
+
+The Results Page displays the generated playlist, including playlist details and a preview of the songs. Users can review the results and use the Save to Spotify button to publish the playlist directly to their Spotify account.
 
 ## Class Diagram
-> ![UML Diagram](assets/README-images/UMLDiagram.png)
-> The class diagram describes the classes that will be used in our song aortify project. Some of the classes we have will latch onto one another and some of the functions will be applied into multiple classes depending on what we want each class to be able to perform.
+![UML Diagram](assets/README-images/UMLDiagram.png)
+
+The class diagram describes the classes that will be used in our song aortify project. Some of the classes we have will latch onto one another and some of the functions will be applied into multiple classes depending on what we want each class to be able to perform.
  
  > ## Phase III
  > You will need to schedule a check-in for the second scrum meeting with the same reader you had your first scrum meeting with (using Calendly). Your entire team must be present. This meeting will occur on week 8 during lab time.
