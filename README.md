@@ -119,10 +119,27 @@ The Settings option allows users to manage their account, including deleting the
     ```
     EXPO_PUBLIC_SPOTIFY_CLIENT_ID=your_client_id_here
     ```
-    Replace `your_client_id_here` with the Client ID you copied
- 6. In your Spotify app settings, add your device's local IP as a Redirect URI (e.g. `exp://10.13.230.36:8081`). You can find this IP in the terminal when you run `npx expo start`
+ 6. Inside the `backend` folder, create a file called `.env` and add:
+    ```
+    SPOTIFY_CLIENT_ID=your_client_id_here
+    ```
+    Replace `your_client_id_here` in both files with the Client ID you copied
+ 7. In your Spotify app settings, add your device's local IP as a Redirect URI (e.g. `exp://10.13.230.36:8081`). You can find this IP in the terminal when you run `npx expo start`
 
- ### Installing Dependencies
+ ### Last.fm API Setup
+ 1. Go to [last.fm/api](https://www.last.fm/api) and log in or create an account
+ 2. Click **Get an API account** and fill in the following:
+    - **Application name:** Song Sortify
+    - **Application description:** anything
+    - **Callback URL:** `http://localhost:8081`
+ 3. Submit the form and copy your **API Key**
+ 4. Inside the `backend` folder, add the following to your `.env` file:
+    ```
+    LASTFM_API_KEY=your_api_key_here
+    ```
+    Replace `your_api_key_here` with the API Key you copied
+
+ ### Installing Frontend Dependencies
  1. Navigate into the app folder:
     ```bash
     cd SongSortify
@@ -132,15 +149,34 @@ The Settings option allows users to manage their account, including deleting the
     npm install --legacy-peer-deps
     ```
 
+ ### Installing Backend Dependencies
+ 1. Navigate into the backend folder:
+    ```bash
+    cd backend
+    ```
+ 2. Create and activate a virtual environment:
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate
+    ```
+ 3. Install all dependencies:
+    ```bash
+    pip install flask requests python-dotenv
+    ```
+
  ### Running the App
- 1. Start the Expo development server:
+ 1. Start the Flask backend (from the `backend` folder with venv activated):
+    ```bash
+    python app.py
+    ```
+ 2. In a new terminal, start the Expo development server (from the `SongSortify` folder):
     ```bash
     npx expo start
     ```
- 2. A QR code will appear in your terminal.
+ 3. A QR code will appear in your terminal.
     - **iOS:** Open your camera app and scan the QR code.
     - **Android:** Open the Expo Go app and scan the QR code.
- 3. The app will load on your device automatically.
+ 4. The app will load on your device automatically.
 
  ## Testing
  > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
