@@ -1,18 +1,33 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons'; // icons.expo.fyi
+import { StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { clearTokens } from '../services/SpotifyAuth';
 
-export default function SettingsScreen({navigation}) {
-    return (
-        <View style={styles.container}>
-            <TouchableOpacity onPress={() => navigation.navigate('Home')}>
-                <MaterialIcons name="arrow-back-ios" size={35} color="#4d4a4a"></MaterialIcons>
-                </TouchableOpacity>
+export default function SettingsScreen({ navigation }) {
+  const handleLogout = async () => {
+    try {
+      await clearTokens();
 
-            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                <Text style={styles.text}>Logout</Text>
-            </TouchableOpacity>
-        </View>
-    )   
+      // Reset stack so user can't go "back" into Home/Settings
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Login' }],
+      });
+    } catch (err) {
+      Alert.alert('Logout failed', err?.message ?? 'Unknown error');
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <TouchableOpacity onPress={() => navigation.navigate('Home')}>
+        <MaterialIcons name="arrow-back-ios" size={35} color="#4d4a4a" />
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={handleLogout}>
+        <Text style={styles.text}>Logout</Text>
+      </TouchableOpacity>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -22,9 +37,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   text: {
     color: '#fff',
   },
-
 });

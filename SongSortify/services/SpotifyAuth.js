@@ -41,15 +41,15 @@ export function useSpotifyAuth() {
 
 // saves the access and refresh tokens on device after the login
 export async function saveTokens(accessToken, refreshToken) {
-    await SecureStore.setItemAsync('spotify_access_token', accessToken);
-    if (refreshToken) {
-        await SecureStore.setItemAsync('spotify_refresh_token', refreshToken);
-    }
+  await SecureStore.setItemAsync('spotify_access_token', accessToken);
+  if (refreshToken) {
+    await SecureStore.setItemAsync('spotify_refresh_token', refreshToken);
+  }
 }
 
 // gets access token whenever an api call is made
 export async function getAccessToken() {
-    await SecureStore.getItemAsync('spotify_access_token');
+    return await SecureStore.getItemAsync('spotify_access_token');
 }
 
 // deletes all the tokens when the user logs out
