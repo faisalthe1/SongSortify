@@ -66,7 +66,7 @@ This screen allows users to define how their music will be organized. Users can 
 The Results Page displays the generated playlist, including playlist details and a preview of the songs. Users can review the results and use the Save to Spotify button to publish the playlist directly to their Spotify account.
 
 ## Class Diagram
-![UML Diagram](assets/README-images/UMLDiagram.png)
+![UML Diagram](assets/README-images/UML.drawio.png) 
 
 The class diagram represents the classes we will use in our Song Sortify project. The User class allows the user to store their user ID and username into their account information. A user can have multiple playlists since playlists belong to the user. The playlist class represents a collection of tracks where a user can add and remove songs as well as getting the songs.The track class represents an individual song and stores its attributes like title and album and year. Each track is associated with to a single artist while an artist can be associated to multiple tracks. The artist class represents the creator of the tracks and stores in the name of the artist and the genre they belong too.
  
