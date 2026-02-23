@@ -82,7 +82,7 @@ The class diagram represents the classes we will use in our Song Sortify project
  >     * How did you apply it? i.e. describe the change.
  >     * How did this change help you write better code?
 
-![UML Diagram](assets/README-images/uml.drawio.png) 
+![UML Diagram](assets/README-images//uml Diagram.drawio.png) 
 
 We introduced the sort interface to create abstract sorting behavior. As a result of this, the playlist service now relies on the interface rather than the specific sorting classes. This satisfied the open-closed principles because it allows for new strategies to be added without modifying the existing logic. 
 We created separate classes for sorting the genre, year, and artist and implemented a single sorting behavior. This practice incorporates the single responsibility aspect from the SOLID principles. This ensures that the class becomes isolated to solving one condition and only has one reason to be edited or changed.
