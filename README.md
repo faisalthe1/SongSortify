@@ -41,7 +41,7 @@ This project includes API integration, database management, automated data proce
 ## User Interface Specification
 
 ### Navigation Diagram
-![User Interface Specification](assets/README-images/UserInterfaceSpecificationDiagram.png)
+![User Interface Specification](assets/README-images/NewUIDiagram.png)
 
 This diagram illustrates the overall user flow and screen navigation for the Song Sortify application. Users begin at the Login screen. New users are prompted to link their Spotify account, while existing users are taken directly to the Dashboard, which displays recent activity.
 From the Dashboard, users can access core features of the app. Using the Sort button, they can define sorting rules (such as artist, genre, year, or vibe) to automatically organize their liked songs into playlists. Before finalizing, users can modify playlists by removing songs, then publish the playlist to Spotify and view the results.
