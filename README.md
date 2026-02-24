@@ -112,7 +112,9 @@ We made the playlist service class after recalling the SOLID principles. The add
 >  * Each team member should also submit the Peer Evaluation Form on Canvas for this final phase. In this form, you need to fill in the names of all team members, the percentage of work contributed by each member for the final phase, and a description of their contributions. Remember that each team member should submit the form individually.
  
  ## Screenshots
- > Screenshots of the input/output after running your application
+
+ Screenshots of the running application are shown in the [Screen Layouts](#screen-layouts) section above (Opening Page, Home Page, Playlist Category Options, and Results).
+
  ## Installation/Usage
 
  ### Prerequisites
@@ -199,5 +201,6 @@ We made the playlist service class after recalling the SOLID principles. The add
 Run `python database/init_db.py` from the project root to create the SQLite database.
 
  ## Testing
- > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
+
+ The application was tested manually by running through the login, home, and settings flows on physical devices (iOS and Android) via Expo Go. The Spotify OAuth flow, backend API endpoints, and database operations were verified during development.
  
