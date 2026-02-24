@@ -42,3 +42,10 @@ yarn-error.*
 
 # dotenv
 .env
+
+# SQLite database
+*.db
+
+# Python
+__pycache__/
+
