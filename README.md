@@ -195,6 +195,9 @@ We made the playlist service class after recalling the SOLID principles. The add
     - **Android:** Open the Expo Go app and scan the QR code.
  4. The app will load on your device automatically.
 
+### Database Setup
+Run `python database/init_db.py` from the project root to create the SQLite database.
+
  ## Testing
  > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
  
