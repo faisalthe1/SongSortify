@@ -64,6 +64,10 @@ This screen allows users to define how their music will be organized. Users can 
 ![Results Page](assets/README-images/ScreenLayouts/Results.png)
 
 The Results Page displays the generated playlist, including playlist details and a preview of the songs. Users can review the results and use the Save to Spotify button to publish the playlist directly to their Spotify account.
+## Settings Page
+![Settings Page](assets/README-images/ScreenLayouts/Settings.png)
+
+The Settings Page shows users several options, account, appearance, and support options. It allows users to manage their privacy and security settings, control the app’s display mode, access help resources and legal information, and securely log out of their account.
 
 ## Class Diagram
 ![UML Diagram](assets/README-images/UML.drawio.png) 
