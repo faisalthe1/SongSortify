@@ -11,13 +11,6 @@ export default function CategorySelection({ navigation }) {
 
     const [selected, setSelected] = useState('Vibe');
 
-    const cardStyles = {
-    Vibe: styles.vibeCard,
-    Genre: styles.genreCard,
-    Year: styles.yearCard,
-    Artist: styles.cardCircle,
-};
-
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.top}>
@@ -40,13 +33,37 @@ export default function CategorySelection({ navigation }) {
                     </TouchableOpacity>
                 ))}
             </View>
+            {/* Vibe card */}
+            {selected === 'Vibe' && (
+                <View style={styles.vibeView}>
+                    <View style={styles.grid}>
+                        {tabOptions.Vibe.map((option) => (
+                            <TouchableOpacity key={option} style={styles.vibeCard}>
+                                <Text style={styles.vibeText}>{option}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            )}
+            {/* Genre card */}
+            {selected === 'Genre' && (
+                <View style={styles.genreView}>
+                    <View style={styles.genreGrid}>
+                        {tabOptions.Genre.map((option) => (
+                            <TouchableOpacity key={option} style={styles.genreCard}>
+                                <Text style={styles.genreText}>{option}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            )}
             {/* Year card */}
-            {selected === 'Year' ? (
+            {selected === 'Year' && (
                 <View style={styles.yearView}>
                     <Text style={styles.yearLabel}>BY DECADE</Text>
                     <View style={styles.grid}>
                         {tabOptions.Year.Decades.map((option) => (
-                            <TouchableOpacity key={option} style={cardStyles.Year}>
+                            <TouchableOpacity key={option} style={styles.yearCard}>
                                 <Text style={styles.yearCardText}>{option}</Text>
                             </TouchableOpacity>
                         ))}
@@ -54,19 +71,24 @@ export default function CategorySelection({ navigation }) {
                     <Text style={styles.yearLabel}>ICONIC YEARS</Text>
                     <View style={styles.grid}>
                         {tabOptions.Year.Iconic.map((option) => (
-                            <TouchableOpacity key={option} style={cardStyles.Year}>
+                            <TouchableOpacity key={option} style={styles.yearCard}>
                                 <Text style={styles.yearCardText}>{option}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
                 </View>
-            ) : (
-                <View style={styles.grid}>
-                    {tabOptions[selected].map((option) => (
-                        <TouchableOpacity key={option} style={cardStyles[selected]}>
-                            <Text style={styles.cardText}>{option}</Text>
-                        </TouchableOpacity>
-                    ))}
+            )}
+            {/* Artist Card */}
+            {selected === 'Artist' && (
+                <View style={styles.artistView}>
+                    <View style={styles.grid}>
+                        {tabOptions.Artist.map((option) => (
+                            <View key={option} style={styles.artistLayout}>
+                                <TouchableOpacity style={styles.artistCard} />
+                                <Text style={styles.artistText}>{option}</Text>
+                            </View>
+                        ))}
+                    </View>
                 </View>
             )}
             <View style={styles.generateButton}>
@@ -151,6 +173,33 @@ const styles = StyleSheet.create({
         flexWrap: 'wrap',
         width: '100%',
     }, 
+    genreGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        width: '100%',
+        justifyContent: 'center',
+    },
+    // GENRE CARD
+    genreText: {
+        color: '#ffffff',
+        fontWeight: 'bold',
+        fontSize: 19,
+        marginTop: 5
+    },
+    genreView: {
+        width: '93%',
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    genreCard: {
+        backgroundColor: '#1DB954',
+        width: 40,
+        height: 90,
+        padding: 10,
+        width: '45%',
+        margin: '2%',
+        borderRadius: 10
+    },
     // YEAR MAPPING
     yearLabel: {
         color: '#797878',
@@ -175,4 +224,26 @@ const styles = StyleSheet.create({
         color: '#939191',
         fontSize: 15,
     },
+    // ARTISTS MAPPING
+    artistView: {
+        marginTop: 20,
+    },
+    artistText: {
+        color: '#939191',
+        textAlign: 'center',
+        fontSize: 15,
+        marginTop: 8,
+    },
+    artistCard: {
+        backgroundColor: '#1DB954',
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+    },
+    artistLayout: {
+        alignItems: 'center',
+        width: '33%',
+        marginBottom: 15,
+        padding: 4,
+    }
 });
