@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { useState } from 'react';
 import { tabOptions } from '../constants/categories';
+import { ScrollView } from 'react-native';
 
 const options = ['Vibe', 'Genre', 'Year', 'Artist'];
 
@@ -33,13 +34,14 @@ export default function CategorySelection({ navigation }) {
                     </TouchableOpacity>
                 ))}
             </View>
+            <ScrollView style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center' }}>
             {/* Vibe card */}
             {selected === 'Vibe' && (
                 <View style={styles.vibeView}>
                     <View style={styles.grid}>
                         {tabOptions.Vibe.map((option) => (
-                            <TouchableOpacity key={option} style={styles.vibeCard}>
-                                <Text style={styles.vibeText}>{option}</Text>
+                            <TouchableOpacity key={option.name} style={[styles.vibeCard, { backgroundColor: option.color }]}>
+                                <Text style={styles.vibeText}>{option.name}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -50,8 +52,8 @@ export default function CategorySelection({ navigation }) {
                 <View style={styles.genreView}>
                     <View style={styles.genreGrid}>
                         {tabOptions.Genre.map((option) => (
-                            <TouchableOpacity key={option} style={styles.genreCard}>
-                                <Text style={styles.genreText}>{option}</Text>
+                            <TouchableOpacity key={option.name} style={[styles.genreCard, { backgroundColor: option.color }]}>
+                                <Text style={styles.genreText}>{option.name}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -83,14 +85,15 @@ export default function CategorySelection({ navigation }) {
                 <View style={styles.artistView}>
                     <View style={styles.grid}>
                         {tabOptions.Artist.map((option) => (
-                            <View key={option} style={styles.artistLayout}>
-                                <TouchableOpacity style={styles.artistCard} />
-                                <Text style={styles.artistText}>{option}</Text>
+                            <View key={option.name} style={styles.artistLayout}>
+                                <TouchableOpacity style={[styles.artistCard, { backgroundColor: option.color }]} />
+                                <Text style={styles.artistText}>{option.name}</Text>
                             </View>
                         ))}
                     </View>
                 </View>
             )}
+            </ScrollView>
             <View style={styles.generateButton}>
                 <TouchableOpacity style={styles.genButton}>
                     <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
@@ -177,8 +180,32 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         width: '100%',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
+
     },
+    // VIBE CARD
+    vibeText: {
+        color: '#ffffff',
+        fontWeight: 'bold',
+        fontSize: 21,
+        textAlign: 'center',
+    },
+    vibeView: {
+        width: '93%',
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    vibeCard: {
+        backgroundColor: '#1DB954',
+        width: 40,
+        height: 180,
+        padding: 10,
+        width: '45%',
+        margin: '2%',
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center'
+,    },
     // GENRE CARD
     genreText: {
         color: '#ffffff',
