@@ -1,0 +1,364 @@
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { useState } from 'react';
+import { tabOptions } from '../constants/categories';
+import { ScrollView } from 'react-native';
+
+const options = ['Vibe', 'Genre', 'Year', 'Artist'];
+
+export default function CategorySelection({ navigation }) {
+
+    // sets default to vibe option
+    const [selected, setSelected] = useState('Vibe');
+
+    // for toggling options
+    const [selectedOptions, setSelectedOptions] = useState([]);
+
+    // toggles options
+    const toggleOption = (name) => {
+        setSelectedOptions(prev =>
+            prev.includes(name) ? prev.filter(o => o !== name) : [...prev, name]
+        );
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.top}>
+                <TouchableOpacity style={styles.goBackArrow} onPress={() => navigation.navigate('Home')}>
+                    <MaterialIcons name="arrow-back-ios" size={26} color="#ffffff" />
+                </TouchableOpacity>
+                <Text style={styles.title}>Create Your Mix</Text>
+                {/* <View style={{ width: 28 + 16 }} /> */}
+                {selectedOptions.length > 0 ? (
+                    <TouchableOpacity style={styles.clearOption} onPress={() => setSelectedOptions([])}>
+                        <Text style={styles.clearOptionText}>CLEAR</Text>
+                    </TouchableOpacity>
+                ) : (
+                    <View style={styles.clearOption} />
+                )}
+            </View>
+            <View style={styles.tabBar}>
+                {options.map((option) => (
+                    <TouchableOpacity
+                        key={option}
+                        onPress={() => setSelected(option)}
+                        style={[styles.tab, selected === option && styles.activeTab]}
+                    >
+                        <Text style={[styles.tabText, selected === option && styles.activeTabText]}>
+                            {option}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+            <ScrollView style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center' }}>
+            {/* Vibe card */}
+            {selected === 'Vibe' && (
+                <View style={styles.vibeView}>
+                    <View style={styles.grid}>
+                        {tabOptions.Vibe.map((option) => (
+                            <TouchableOpacity
+                                key={option.name}
+                                onPress={() => toggleOption(option.name)}
+                                style={[
+                                    styles.vibeCard,
+                                    { backgroundColor: option.color },
+                                    selectedOptions.includes(option.name) && styles.selectedVibeCard
+                                ]}
+                            >
+                                <Text style={styles.vibeText}>{option.name}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            )}
+            {/* Genre card */}
+            {selected === 'Genre' && (
+                <View style={styles.genreView}>
+                    <View style={styles.genreGrid}>
+                        {tabOptions.Genre.map((option) => (
+                            <TouchableOpacity
+                                key={option.name}
+                                onPress={() => toggleOption(option.name)}
+                                style={[
+                                    styles.genreCard,
+                                    { backgroundColor: option.color },
+                                    selectedOptions.includes(option.name) && styles.selectedGenreCard
+                                ]}
+                            >
+                                <Text style={[styles.genreText, selectedOptions.includes(option.name) && styles.selectedGenreText]}>{option.name}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            )}
+            {/* Year card */}
+            {selected === 'Year' && (
+                <View style={styles.yearView}>
+                    <Text style={styles.yearLabel}>BY DECADE</Text>
+                    <View style={styles.grid}>
+                        {tabOptions.Year.Decades.map((option) => (
+                            <TouchableOpacity
+                                key={option}
+                                onPress={() => toggleOption(option)}
+                                style={[
+                                    styles.yearCard,
+                                    selectedOptions.includes(option) && styles.selectedYearCard
+                                ]}
+                            >
+                                <Text style={[styles.yearCardText, selectedOptions.includes(option) && styles.selectedYearText]}>{option}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                    <Text style={styles.yearLabel}>ICONIC YEARS</Text>
+                    <View style={styles.grid}>
+                        {tabOptions.Year.Iconic.map((option) => (
+                            <TouchableOpacity
+                                key={option}
+                                onPress={() => toggleOption(option)}
+                                style={[
+                                    styles.yearCard,
+                                    selectedOptions.includes(option) && styles.selectedYearCard
+                                ]}
+                            >
+                                <Text style={[styles.yearCardText, selectedOptions.includes(option) && styles.selectedYearText]}>{option}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            )}
+            {/* Artist Card */}
+            {selected === 'Artist' && (
+                <View style={styles.artistView}>
+                    <View style={styles.grid}>
+                        {tabOptions.Artist.map((option) => (
+                            <TouchableOpacity
+                                key={option.name}
+                                onPress={() => toggleOption(option.name)}
+                                style={styles.artistLayout}
+                            >
+                                <View style={[styles.artistCard, { backgroundColor: option.color }, selectedOptions.includes(option.name) && styles.selectedArtist]} />
+                                <Text style={[styles.artistText, selectedOptions.includes(option.name) && styles.selectedArtistText]}>{option.name}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            )}
+            </ScrollView>
+            <View style={[styles.generateButton, selectedOptions.length === 0 && styles.generateDisabled]}>
+                <TouchableOpacity style={[styles.genButton, selectedOptions.length === 0 && styles.generateDisabled]}
+                    disabled={selectedOptions.length === 0}
+                >
+                    <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
+                    <Text style={styles.generateText}>Generate Combined Mix</Text>
+                </TouchableOpacity>
+            </View>      
+        <StatusBar style='light' />
+        </SafeAreaView>
+
+    );
+}
+
+const styles = StyleSheet.create({
+    // CREATE YOUR MIX AND BACK ARROW
+    top: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: '100%',
+    },
+    container: {
+        flex: 1,
+        backgroundColor: '#000000',
+        alignItems: 'center',
+    },
+    title: {
+        color: '#fff',
+        fontSize: 19,
+        fontWeight: 'bold',
+        flex: 1,
+        textAlign: 'center',
+    },
+    goBackArrow: {
+        marginLeft: 17,
+        width: 55,
+    },
+    clearOption: {
+        marginRight: 17,
+        width: 55,
+        alignItems: 'flex-end',
+    },
+    clearOptionText: {
+        color: '#797878',
+        fontWeight: 'bold',
+    },
+    // TABS
+    tabBar: {
+        backgroundColor: '#161515',
+        flexDirection: 'row',
+        width: '90%',
+        borderRadius: 10,
+        marginTop: 22,
+    },
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+    },
+    tabText: {
+        padding: 15,
+        textAlign: 'center',
+        color: '#797878',
+        fontSize: 16,
+    },
+    activeTab: {
+        backgroundColor: '#1DB954',
+        borderRadius: 10,
+    },
+    activeTabText: {
+        color: '#000000',
+    },
+    // GENERATE BUTTON
+    generateButton: {
+        backgroundColor: '#1DB954',
+        borderRadius: 30,
+        width: '90%',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        padding: 25,
+        marginTop: 'auto',
+    },
+    generateText: {
+        fontSize: 21,
+    },
+    genButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    generateDisabled: {
+        backgroundColor: '#158a3e',
+    },
+    // GENERAL CARD GRID
+    grid: {
+        flexDirection:'row',
+        flexWrap: 'wrap',
+        width: '100%',
+    }, 
+    genreGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        width: '100%',
+        justifyContent: 'flex-start',
+
+    },
+    // VIBE CARD
+    vibeText: {
+        color: '#ffffff',
+        fontWeight: 'bold',
+        fontSize: 21,
+        textAlign: 'center',
+    },
+    vibeView: {
+        width: '93%',
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    vibeCard: {
+        backgroundColor: '#1DB954',
+        width: 40,
+        height: 180,
+        padding: 10,
+        width: '45%',
+        margin: '2%',
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center'
+,    },
+    selectedVibeCard: {
+        borderWidth: 4,
+        borderColor: '#1DB954',
+    },
+    // GENRE CARD
+    genreText: {
+        color: '#ffffff',
+        fontWeight: 'bold',
+        fontSize: 19,
+        marginTop: 5
+    },
+    genreView: {
+        width: '93%',
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    genreCard: {
+        backgroundColor: '#1DB954',
+        width: 40,
+        height: 90,
+        padding: 10,
+        width: '45%',
+        margin: '2%',
+        borderRadius: 10
+    },
+    selectedGenreCard: {
+        borderWidth: 3,
+        borderColor: '#ffffff',
+    },
+    // YEAR MAPPING
+    yearLabel: {
+        color: '#797878',
+        padding: 10,
+        fontSize: 16,
+    },
+    yearView: {
+        width: '90%',
+        marginTop: 19,
+    }, 
+    yearCard: {
+        backgroundColor: '#161515',
+        padding: 18,
+        borderRadius: 7,
+        width: '30%',
+        margin: '1.5%',
+        alignItems: 'center',
+        borderWidth: .2,
+        borderColor: '#4f4c4c',
+    },
+    yearCardText: {
+        color: '#939191',
+        fontSize: 15,
+    },
+    selectedYearCard: {
+        backgroundColor: '#1DB954',
+    },
+    selectedYearText: {
+        color: '#000000'
+    },
+    // ARTISTS MAPPING
+    artistView: {
+        marginTop: 20,
+    },
+    artistText: {
+        color: '#939191',
+        textAlign: 'center',
+        fontSize: 15,
+        marginTop: 8,
+    },
+    artistCard: {
+        backgroundColor: '#1DB954',
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+    },
+    artistLayout: {
+        alignItems: 'center',
+        width: '33%',
+        marginBottom: 15,
+        padding: 4,
+    },
+    selectedArtist: {
+        borderWidth: 3,
+        borderColor: '#1DB954',
+    },
+    selectedArtistText: {
+        color: '#1DB954',
+    }
+});
