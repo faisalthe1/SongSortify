@@ -1,8 +1,16 @@
 import { StyleSheet, Text, View, TouchableOpacity, StatusBar } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+
+
+
+const options = ['Vibe', 'Genre', 'Year', 'Artist'];
 
 export default function CategorySelection({ navigation }) {
+
+    const [selected, setSelected] = useState('Vibe');
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.top}>
@@ -13,8 +21,18 @@ export default function CategorySelection({ navigation }) {
                 <View style={{ width: 28 + 16 }} />
                 <StatusBar style='light' />
             </View>
-            <View>
-                <Text>Hello</Text>
+            <View style={styles.tabBar}>
+                {options.map((option) => (
+                    <TouchableOpacity
+                        key={option}
+                        onPress={() => setSelected(option)}
+                        style={[styles.tab, selected === option && styles.activeTab]}
+                    >
+                        <Text style={[styles.tabText, selected === option && styles.activeTabText]}>
+                            {option}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
             </View>      
         </SafeAreaView>
     );
