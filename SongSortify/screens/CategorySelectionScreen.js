@@ -12,6 +12,14 @@ export default function CategorySelection({ navigation }) {
 
     const [selected, setSelected] = useState('Vibe');
 
+    const [selectedOptions, setSelectedOptions] = useState([]);
+
+    const toggleOption = (name) => {
+        setSelectedOptions(prev =>
+            prev.includes(name) ? prev.filter(o => o !== name) : [...prev, name]
+        );
+    };
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.top}>
@@ -40,7 +48,15 @@ export default function CategorySelection({ navigation }) {
                 <View style={styles.vibeView}>
                     <View style={styles.grid}>
                         {tabOptions.Vibe.map((option) => (
-                            <TouchableOpacity key={option.name} style={[styles.vibeCard, { backgroundColor: option.color }]}>
+                            <TouchableOpacity
+                                key={option.name}
+                                onPress={() => toggleOption(option.name)}
+                                style={[
+                                    styles.vibeCard,
+                                    { backgroundColor: option.color },
+                                    selectedOptions.includes(option.name) && styles.selectedCard
+                                ]}
+                            >
                                 <Text style={styles.vibeText}>{option.name}</Text>
                             </TouchableOpacity>
                         ))}
@@ -52,7 +68,15 @@ export default function CategorySelection({ navigation }) {
                 <View style={styles.genreView}>
                     <View style={styles.genreGrid}>
                         {tabOptions.Genre.map((option) => (
-                            <TouchableOpacity key={option.name} style={[styles.genreCard, { backgroundColor: option.color }]}>
+                            <TouchableOpacity
+                                key={option.name}
+                                onPress={() => toggleOption(option.name)}
+                                style={[
+                                    styles.genreCard,
+                                    { backgroundColor: option.color },
+                                    selectedOptions.includes(option.name) && styles.selectedCard
+                                ]}
+                            >
                                 <Text style={styles.genreText}>{option.name}</Text>
                             </TouchableOpacity>
                         ))}
@@ -65,7 +89,14 @@ export default function CategorySelection({ navigation }) {
                     <Text style={styles.yearLabel}>BY DECADE</Text>
                     <View style={styles.grid}>
                         {tabOptions.Year.Decades.map((option) => (
-                            <TouchableOpacity key={option} style={styles.yearCard}>
+                            <TouchableOpacity
+                                key={option}
+                                onPress={() => toggleOption(option)}
+                                style={[
+                                    styles.yearCard,
+                                    selectedOptions.includes(option) && styles.selectedCard
+                                ]}
+                            >
                                 <Text style={styles.yearCardText}>{option}</Text>
                             </TouchableOpacity>
                         ))}
@@ -73,7 +104,14 @@ export default function CategorySelection({ navigation }) {
                     <Text style={styles.yearLabel}>ICONIC YEARS</Text>
                     <View style={styles.grid}>
                         {tabOptions.Year.Iconic.map((option) => (
-                            <TouchableOpacity key={option} style={styles.yearCard}>
+                            <TouchableOpacity
+                                key={option}
+                                onPress={() => toggleOption(option)}
+                                style={[
+                                    styles.yearCard,
+                                    selectedOptions.includes(option) && styles.selectedCard
+                                ]}
+                            >
                                 <Text style={styles.yearCardText}>{option}</Text>
                             </TouchableOpacity>
                         ))}
@@ -85,10 +123,14 @@ export default function CategorySelection({ navigation }) {
                 <View style={styles.artistView}>
                     <View style={styles.grid}>
                         {tabOptions.Artist.map((option) => (
-                            <View key={option.name} style={styles.artistLayout}>
-                                <TouchableOpacity style={[styles.artistCard, { backgroundColor: option.color }]} />
-                                <Text style={styles.artistText}>{option.name}</Text>
-                            </View>
+                            <TouchableOpacity
+                                key={option.name}
+                                onPress={() => toggleOption(option.name)}
+                                style={styles.artistLayout}
+                            >
+                                <View style={[styles.artistCard, { backgroundColor: option.color }, selectedOptions.includes(option.name) && styles.selectedArtist]} />
+                                <Text style={[styles.artistText, selectedOptions.includes(option.name) && styles.selectedArtistText]}>{option.name}</Text>
+                            </TouchableOpacity>
                         ))}
                     </View>
                 </View>
@@ -272,5 +314,12 @@ const styles = StyleSheet.create({
         width: '33%',
         marginBottom: 15,
         padding: 4,
+    },
+    selectedArtist: {
+        borderWidth: 3,
+        borderColor: '#1DB954',
+    },
+    selectedArtistText: {
+        color: '#1DB954',
     }
 });
