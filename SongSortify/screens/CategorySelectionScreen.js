@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, TouchableOpacity, StatusBar } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { useState } from 'react';
 
 
@@ -15,11 +16,10 @@ export default function CategorySelection({ navigation }) {
         <SafeAreaView style={styles.container}>
             <View style={styles.top}>
                 <TouchableOpacity style={styles.goBackArrow} onPress={() => navigation.navigate('Home')}>
-                    <MaterialIcons name="arrow-back-ios" size={28} color="#ffffff" />
+                    <MaterialIcons name="arrow-back-ios" size={26} color="#ffffff" />
                 </TouchableOpacity>
                 <Text style={styles.title}>Create Your Mix</Text>
                 <View style={{ width: 28 + 16 }} />
-                <StatusBar style='light' />
             </View>
             <View style={styles.tabBar}>
                 {options.map((option) => (
@@ -33,12 +33,21 @@ export default function CategorySelection({ navigation }) {
                         </Text>
                     </TouchableOpacity>
                 ))}
+            </View>
+            <View style={styles.generateButton}>
+                <TouchableOpacity style={styles.genButton}>
+                    <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
+                    <Text style={styles.generateText}>Generate Combined Mix</Text>
+                </TouchableOpacity>
             </View>      
+        <StatusBar style='light' />
         </SafeAreaView>
+
     );
 }
 
 const styles = StyleSheet.create({
+    // CREATE YOUR MIX AND BACK ARROW
     top: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -58,5 +67,47 @@ const styles = StyleSheet.create({
     },
     goBackArrow: {
         marginLeft: 17,
+    },
+    // TABS
+    tabBar: {
+        backgroundColor: '#161515',
+        flexDirection: 'row',
+        width: '90%',
+        borderRadius: 10,
+        marginTop: 22,
+    },
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+    },
+    tabText: {
+        padding: 15,
+        textAlign: 'center',
+        color: '#5c5a5a',
+        fontSize: 16,
+    },
+    activeTab: {
+        backgroundColor: '#1DB954',
+        borderRadius: 10,
+    },
+    activeTabText: {
+        color: '#000000',
+    },
+    // GENERATE BUTTON
+    generateButton: {
+        backgroundColor: '#1DB954',
+        borderRadius: 30,
+        width: '90%',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        padding: 25,
+        marginTop: 'auto',
+    },
+    generateText: {
+        fontSize: 21,
+    },
+    genButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
     }
 });
