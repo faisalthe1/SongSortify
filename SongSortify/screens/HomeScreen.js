@@ -8,64 +8,32 @@ export default function HomeScreen({ navigation }) {
     return (
         <ScrollView style={styles.container}>
             <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
-                <Ionicons name="settings-outline" size={35} color="#4d4a4a"></Ionicons>
-                </TouchableOpacity>
-            <Text style={styles.text}>Hello, this is the Home Screen</Text>
-      
+                <Ionicons name="settings-outline" size={35} color="#4d4a4a" />
+            </TouchableOpacity>
 
-//Welcome
-<Text style ={styles.welcomeBack}>
+            {/* Welcome */}
+            <Text style={styles.welcomeBack}>Welcome Back,</Text>
+            <Text style={styles.username}>{username}</Text>
 
-Welcome Back,</Text>
+            {/* Liked Songs */}
+            <View style={styles.likedBubble}>
+                <View style={styles.greenDot} />
+                <Text style={styles.likedText}>{likedSongs} Liked Songs</Text>
+            </View>
 
-<Text style={styles.username}>
-  {username}
-</Text>
-
-//Liked Songs
-<View style={styles.likedBubble}>
-  <View style={styles.greenDot} />
-
-  <Text style={styles.likedText}>
-      {likedSongs} Liked Songs
-    </Text>
-</View>
-
-
-//Mixes
-<View style={styles.createCard}>
-  <View>
-<Text style={styles.createTitle}>
-  Create New Mix
-</Text>
-
-<Text style={styles.createSubtitle}>
-  Sort by Vibe, Genre or Mood
-</Text>
-
-<TouchableOpacity style={styles.startButton}>
- <Text style={styles.startButtonText}> 
-  Start Sorting
-  </Text>
-</TouchableOpacity>
-</View>
-
-<Ionicons name="add" size={70} color= "#ffffff55" />
-
-</View>
-
-//Vibe Grid
-<View style={styles.grid}>
-  {makeCard("Chill")}
-  {makeCard("Upbeat")}
-  {makeCard("Party")}
-  {makeCard("Workout")}
-  {makeCard("Sad")}
-  {makeCard("Focus")}
-
-  </View>
-  </ScrollView>
-);
+            {/* Mixes */}
+            <View style={styles.createCard}>
+                <View>
+                    <Text style={styles.createTitle}>Create New Mix</Text>
+                    <Text style={styles.createSubtitle}>Sort by Vibe, Genre or Mood</Text>
+                    <TouchableOpacity style={styles.startButton} onPress={() => navigation.navigate('CategorySelection')}>
+                        <Text style={styles.startButtonText}>Start Sorting</Text>
+                    </TouchableOpacity>
+                </View>
+                <Ionicons name="add" size={70} color="#ffffff55" />
+            </View>
+        </ScrollView>
+    );
 }
 
 function makeCard(name) {
