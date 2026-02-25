@@ -30,7 +30,14 @@ export default function CategorySelection({ navigation }) {
                     <MaterialIcons name="arrow-back-ios" size={26} color="#ffffff" />
                 </TouchableOpacity>
                 <Text style={styles.title}>Create Your Mix</Text>
-                <View style={{ width: 28 + 16 }} />
+                {/* <View style={{ width: 28 + 16 }} /> */}
+                {selectedOptions.length > 0 ? (
+                    <TouchableOpacity style={styles.clearOption} onPress={() => setSelectedOptions([])}>
+                        <Text style={styles.clearOptionText}>CLEAR</Text>
+                    </TouchableOpacity>
+                ) : (
+                    <View style={styles.clearOption} />
+                )}
             </View>
             <View style={styles.tabBar}>
                 {options.map((option) => (
@@ -174,6 +181,16 @@ const styles = StyleSheet.create({
     },
     goBackArrow: {
         marginLeft: 17,
+        width: 55,
+    },
+    clearOption: {
+        marginRight: 17,
+        width: 55,
+        alignItems: 'flex-end',
+    },
+    clearOptionText: {
+        color: '#797878',
+        fontWeight: 'bold',
     },
     // TABS
     tabBar: {
