@@ -10,10 +10,13 @@ const options = ['Vibe', 'Genre', 'Year', 'Artist'];
 
 export default function CategorySelection({ navigation }) {
 
+    // sets default to vibe option
     const [selected, setSelected] = useState('Vibe');
 
+    // for toggling options
     const [selectedOptions, setSelectedOptions] = useState([]);
 
+    // toggles options
     const toggleOption = (name) => {
         setSelectedOptions(prev =>
             prev.includes(name) ? prev.filter(o => o !== name) : [...prev, name]
@@ -54,7 +57,7 @@ export default function CategorySelection({ navigation }) {
                                 style={[
                                     styles.vibeCard,
                                     { backgroundColor: option.color },
-                                    selectedOptions.includes(option.name) && styles.selectedCard
+                                    selectedOptions.includes(option.name) && styles.selectedVibeCard
                                 ]}
                             >
                                 <Text style={styles.vibeText}>{option.name}</Text>
@@ -74,10 +77,10 @@ export default function CategorySelection({ navigation }) {
                                 style={[
                                     styles.genreCard,
                                     { backgroundColor: option.color },
-                                    selectedOptions.includes(option.name) && styles.selectedCard
+                                    selectedOptions.includes(option.name) && styles.selectedGenreCard
                                 ]}
                             >
-                                <Text style={styles.genreText}>{option.name}</Text>
+                                <Text style={[styles.genreText, selectedOptions.includes(option.name) && styles.selectedGenreText]}>{option.name}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -94,10 +97,10 @@ export default function CategorySelection({ navigation }) {
                                 onPress={() => toggleOption(option)}
                                 style={[
                                     styles.yearCard,
-                                    selectedOptions.includes(option) && styles.selectedCard
+                                    selectedOptions.includes(option) && styles.selectedYearCard
                                 ]}
                             >
-                                <Text style={styles.yearCardText}>{option}</Text>
+                                <Text style={[styles.yearCardText, selectedOptions.includes(option) && styles.selectedYearText]}>{option}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -109,10 +112,10 @@ export default function CategorySelection({ navigation }) {
                                 onPress={() => toggleOption(option)}
                                 style={[
                                     styles.yearCard,
-                                    selectedOptions.includes(option) && styles.selectedCard
+                                    selectedOptions.includes(option) && styles.selectedYearCard
                                 ]}
                             >
-                                <Text style={styles.yearCardText}>{option}</Text>
+                                <Text style={[styles.yearCardText, selectedOptions.includes(option) && styles.selectedYearText]}>{option}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -136,8 +139,10 @@ export default function CategorySelection({ navigation }) {
                 </View>
             )}
             </ScrollView>
-            <View style={styles.generateButton}>
-                <TouchableOpacity style={styles.genButton}>
+            <View style={[styles.generateButton, selectedOptions.length === 0 && styles.generateDisabled]}>
+                <TouchableOpacity style={[styles.genButton, selectedOptions.length === 0 && styles.generateDisabled]}
+                    disabled={selectedOptions.length === 0}
+                >
                     <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
                     <Text style={styles.generateText}>Generate Combined Mix</Text>
                 </TouchableOpacity>
@@ -212,6 +217,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
+    generateDisabled: {
+        backgroundColor: '#158a3e',
+    },
     // GENERAL CARD GRID
     grid: {
         flexDirection:'row',
@@ -248,6 +256,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center'
 ,    },
+    selectedVibeCard: {
+        borderWidth: 4,
+        borderColor: '#1DB954',
+    },
     // GENRE CARD
     genreText: {
         color: '#ffffff',
@@ -268,6 +280,10 @@ const styles = StyleSheet.create({
         width: '45%',
         margin: '2%',
         borderRadius: 10
+    },
+    selectedGenreCard: {
+        borderWidth: 3,
+        borderColor: '#ffffff',
     },
     // YEAR MAPPING
     yearLabel: {
@@ -292,6 +308,12 @@ const styles = StyleSheet.create({
     yearCardText: {
         color: '#939191',
         fontSize: 15,
+    },
+    selectedYearCard: {
+        backgroundColor: '#1DB954',
+    },
+    selectedYearText: {
+        color: '#000000'
     },
     // ARTISTS MAPPING
     artistView: {
