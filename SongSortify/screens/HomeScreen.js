@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; // icons.expo.fyi
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const username = "Moustafa";
 const likedSongs = 24;
 
 export default function HomeScreen({ navigation }) {
     return (
-        <ScrollView style={styles.container}>
+      <SafeAreaView style={styles.container}>
+        <ScrollView>
             <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
                 <Ionicons name="settings-outline" size={35} color="#4d4a4a" />
             </TouchableOpacity>
@@ -33,23 +35,9 @@ export default function HomeScreen({ navigation }) {
                 <Ionicons name="add" size={70} color="#ffffff55" />
             </View>
         </ScrollView>
+      </SafeAreaView>
     );
 }
-
-function makeCard(name) {
-  return (
-    <TouchableOpacity style={styles.card}>
-
-    <View style={styles.cardDot} />
-    <Text style={styles.cardText}>
-    {name}
-    </Text>
-
-    </TouchableOpacity>
-  );
-}
-
-
 
 const styles = StyleSheet.create({
 
