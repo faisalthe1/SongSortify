@@ -2,25 +2,56 @@ import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-nati
 import { Ionicons } from '@expo/vector-icons'; // icons.expo.fyi
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const username = "Moustafa";
-const likedSongs = 24;
+import { useState, useEffect } from 'react';
+import { getAccessToken } from '../services/SpotifyAuth';
 
 export default function HomeScreen({ navigation }) {
+
+  const [username, setUsername] = useState('');
+  const [likedSongs, setLikedSongs] = useState(0);
+
+  useEffect(() => { // useEffect runs when the screen loads
+    async function fetchSpotifyData() {
+      const token = await getAccessToken(); // gets token
+
+      // /v1/me means your profile
+      // v1/me/trakcs means it gets your liked songs
+
+      // gets username
+      const profileRes = await fetch('https://api.spotify.com/v1/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const profile = await profileRes.json();
+      setUsername(profile.display_name); // sets username variable with profile
+
+      // gets liked songs count
+      const likedRes = await fetch('https://api.spotify.com/v1/me/tracks?limit=1', {
+        headers: { Authorization: `Bearer ${token}` } // Bearer is a authorization header, meaning it gives permission to access the data
+      });
+      const liked = await likedRes.json();
+      setLikedSongs(liked.total); // sets likedSongs variable with liked
+    }
+
+    fetchSpotifyData();
+  }, []);
+
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView>
+          <View style={styles.top}>
             <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
-                <Ionicons name="settings-outline" size={35} color="#4d4a4a" />
+                <Ionicons name="settings-outline" size={30} color="#9ca3af" />
             </TouchableOpacity>
+          </View>
 
             {/* Welcome */}
-            <Text style={styles.welcomeBack}>Welcome Back,</Text>
+            <Text style={styles.welcomeBack}>Welcome back,</Text>
             <Text style={styles.username}>{username}</Text>
 
             {/* Liked Songs */}
             <View style={styles.likedBubble}>
                 <View style={styles.greenDot} />
-                <Text style={styles.likedText}>{likedSongs} Liked Songs</Text>
+                <Text style={styles.likedText}>{likedSongs.toLocaleString()} Liked Songs</Text>
             </View>
 
             {/* Mixes */}
@@ -32,7 +63,16 @@ export default function HomeScreen({ navigation }) {
                         <Text style={styles.startButtonText}>Start Sorting</Text>
                     </TouchableOpacity>
                 </View>
-                <Ionicons name="add" size={70} color="#ffffff55" />
+                <Ionicons name="add" size={90} color="#ffffff55" />
+            </View>
+
+            {/* Your Mixes */}
+            <View>
+              <Text style={styles.yourMixesText}>Your Mixes</Text>
+            </View>
+            <View style={styles.noPlaylistCard}>
+              <Text style={styles.noPlaylistText}>No playlist yet.</Text>
+              <Text style={styles.createFirstMixText}>Create your first vibe mix!</Text>
             </View>
         </ScrollView>
       </SafeAreaView>
@@ -55,13 +95,14 @@ const styles = StyleSheet.create({
   welcomeBack: {
     color: "#9ca3af",
     fontSize: 18,
+    marginTop: 20,
   },
 
   username: {
     color: "white",
     fontSize: 32,
     fontWeight: "bold",
-    marginBottom: 15,
+    marginTop: 10,
   },
 
   likedBubble: {
@@ -71,7 +112,9 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 20,
     alignSelf: "flex-start",
-    marginBottom: 25,
+    marginTop: 14,
+    borderWidth: .2,
+    borderColor: '#9ca3af',
   },
 
   greenDot: {
@@ -89,11 +132,11 @@ const styles = StyleSheet.create({
   createCard: {
     backgroundColor: "#15803d",
     borderRadius: 20,
-    padding: 20,
+    padding: 25,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 30,
+    marginTop: 28,
   },
 
   createTitle: {
@@ -112,10 +155,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 20,
+    alignSelf: 'flex-start',
+    alignItems: 'center',
   },
 
   startButtonText: {
     fontWeight: "bold",
+    textAlign: 'center',
   },
 
   grid: {
@@ -150,5 +196,40 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
   },
+
+  top: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+
+  yourMixesText: {
+    color: 'white',
+    paddingTop: 30,
+    fontWeight: 'bold',
+    fontSize: 23,
+  },
+
+  noPlaylistText: {
+    color: '#9ca3af',
+    fontSize: 20
+  },
+
+  createFirstMixText: {
+    color: '#9ca3af',
+    fontSize: 15,
+    marginTop: 6,
+  },
+
+  noPlaylistCard: {
+    backgroundColor: '#1f1f1f',
+    marginTop: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 170,
+    borderRadius: 20,
+    borderStyle: 'dashed',
+    borderWidth: .8,
+    borderColor:'#3b3a3a',
+  }
   
 });
