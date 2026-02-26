@@ -5,6 +5,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { useState } from 'react';
 import { tabOptions } from '../constants/categories';
 import { ScrollView } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const options = ['Vibe', 'Genre', 'Year', 'Artist'];
 
@@ -52,7 +53,7 @@ export default function CategorySelection({ navigation }) {
                     </TouchableOpacity>
                 ))}
             </View>
-            <ScrollView style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center' }}>
+            <ScrollView style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingBottom: 100 }}>
             {/* Vibe card */}
             {selected === 'Vibe' && (
                 <View style={styles.vibeView}>
@@ -146,14 +147,22 @@ export default function CategorySelection({ navigation }) {
                 </View>
             )}
             </ScrollView>
-            <View style={[styles.generateButton, selectedOptions.length === 0 && styles.generateDisabled]}>
-                <TouchableOpacity style={[styles.genButton, selectedOptions.length === 0 && styles.generateDisabled]}
-                    disabled={selectedOptions.length === 0}
-                >
-                    <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
-                    <Text style={styles.generateText}>Generate Combined Mix</Text>
-                </TouchableOpacity>
-            </View>      
+            <LinearGradient
+                colors={['rgba(13, 13, 13, 0)', '#0d0d0d']}
+                style={styles.bottom}
+            >
+                <View style={styles.filtersTextView}>
+                    <Text style={styles.filtersText}>{selectedOptions.length} filters selected</Text>
+                </View>
+                <View style={[styles.generateButton, selectedOptions.length === 0 && styles.generateDisabled]}>
+                        <TouchableOpacity style={[styles.genButton, selectedOptions.length === 0 && styles.generateDisabled]}
+                            disabled={selectedOptions.length === 0}
+                        >
+                            <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
+                            <Text style={styles.generateText}>Generate Combined Mix</Text>
+                        </TouchableOpacity>
+                    </View>      
+            </LinearGradient>
         <StatusBar style='light' />
         </SafeAreaView>
 
@@ -199,6 +208,8 @@ const styles = StyleSheet.create({
         width: '90%',
         borderRadius: 10,
         marginTop: 22,
+        marginBottom: 10,
+
     },
     tab: {
         flex: 1,
@@ -221,11 +232,10 @@ const styles = StyleSheet.create({
     generateButton: {
         backgroundColor: '#1DB954',
         borderRadius: 30,
-        width: '90%',
+        // width: '100%',
         flexDirection: 'row',
         justifyContent: 'center',
         padding: 25,
-        marginTop: 'auto',
     },
     generateText: {
         fontSize: 21,
@@ -233,6 +243,7 @@ const styles = StyleSheet.create({
     genButton: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
     },
     generateDisabled: {
         backgroundColor: '#158a3e',
@@ -260,7 +271,7 @@ const styles = StyleSheet.create({
     vibeView: {
         width: '93%',
         alignItems: 'center',
-        marginTop: 20,
+        marginTop: 10,
     },
     vibeCard: {
         backgroundColor: '#1DB954',
@@ -287,7 +298,7 @@ const styles = StyleSheet.create({
     genreView: {
         width: '93%',
         alignItems: 'center',
-        marginTop: 20,
+        marginTop: 10,
     },
     genreCard: {
         backgroundColor: '#1DB954',
@@ -310,7 +321,7 @@ const styles = StyleSheet.create({
     },
     yearView: {
         width: '90%',
-        marginTop: 19,
+        marginTop: 10,
     }, 
     yearCard: {
         backgroundColor: '#161515',
@@ -334,7 +345,7 @@ const styles = StyleSheet.create({
     },
     // ARTISTS MAPPING
     artistView: {
-        marginTop: 20,
+        marginTop: 10,
     },
     artistText: {
         color: '#939191',
@@ -360,5 +371,20 @@ const styles = StyleSheet.create({
     },
     selectedArtistText: {
         color: '#1DB954',
+    },
+    filtersText: {
+        color: '#bdbaba',
+        alignSelf: 'flex-start',
+        marginLeft: '5%',
+        marginBottom: 8,
+    },
+    bottom: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        paddingTop: 80,
+        paddingHorizontal: '5%',
+        paddingBottom: 20,
     }
 });

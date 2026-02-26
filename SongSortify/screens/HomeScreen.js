@@ -37,12 +37,12 @@ export default function HomeScreen({ navigation }) {
 
     return (
       <SafeAreaView style={styles.container}>
-        <ScrollView>
-          <View style={styles.top}>
+        <View style={styles.top}>
             <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
                 <Ionicons name="settings-outline" size={30} color="#9ca3af" />
             </TouchableOpacity>
           </View>
+        <ScrollView>
 
             {/* Welcome */}
             <Text style={styles.welcomeBack}>Welcome back,</Text>
