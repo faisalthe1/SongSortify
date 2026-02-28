@@ -42,7 +42,7 @@ def get_liked_songs():
 
     data = response.json()
 
-    # Save liked songs to database (clear old, add fresh)
+    # Save liked songs to database
     db.delete_user_liked_songs(user_id)
     for item in data.get('items', []):
         track = item.get('track')
