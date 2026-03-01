@@ -1,7 +1,9 @@
 import sqlite3
 import os
 
-DB_FILE = 'song_sortify.db'
+# DB in project root so it works whether we run from backend/ or project root
+DB_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_FILE = os.path.join(DB_DIR, 'song_sortify.db')
 SCHEMA = os.path.join(os.path.dirname(__file__), 'schema.sql')
 
 
@@ -67,7 +69,7 @@ def get_tokens(user_id):
     return row
 
 
-# Liked Soongs
+# Liked Songs
 
 def add_liked_song(user_id, spotify_track_id, title, artist):
     conn = get_connection()
@@ -84,3 +86,11 @@ def get_liked_songs(user_id):
     rows = conn.execute('SELECT * FROM liked_songs WHERE user_id = ?', (user_id,)).fetchall()
     conn.close()
     return rows
+
+
+def delete_user_liked_songs(user_id):
+    """Clear liked songs for a user (used before re-sync from Spotify)."""
+    conn = get_connection()
+    conn.execute('DELETE FROM liked_songs WHERE user_id = ?', (user_id,))
+    conn.commit()
+    conn.close()
