@@ -31,6 +31,17 @@ export default function SettingsScreen({ navigation }) {
     }
   };
 
+  const confirmLogout = () => {
+    Alert.alert(
+      'Log Out',
+      'Are you sure you want to log out?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Log Out', style: 'destructive', onPress: onLogout }
+      ]
+    );
+  };
+
   return (
     <ScreenContainer>
       <Header
@@ -89,7 +100,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
         </View>
 
-        <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
+        <TouchableOpacity onPress={confirmLogout} style={styles.logoutButton}>
           <MaterialIcons name="logout" size={20} color={colors.danger} />
           <Text style={styles.logoutLabel}>Log Out</Text>
         </TouchableOpacity>
