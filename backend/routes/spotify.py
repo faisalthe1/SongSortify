@@ -54,3 +54,34 @@ def get_liked_songs():
                 db.add_liked_song(user_id, track_id, title, artist)
 
     return jsonify(data)
+
+# maps the songs to the vibe
+# spotify has a feature where it grab numerical values from its api which are attached to songs
+def map_vibes(af): # audio features (af) , returns numerical values
+    vibes = []
+    energy = af.get('energy', 0)
+    valence = af.get('valence', 0) # emotional positivity
+    danceability = af.get('danceability', 0)
+    tempo = af.get('tempo', 0)
+    instrumentalness = af.get('instrumentalness', 0)
+
+    if energy < 0.4:
+        vibes.append('Chill')
+    if valence > 0.7:
+        vibes.append('Upbeat')
+    if valence < 0.3:
+        vibes.append('Sad')
+    if energy > 0.8 and valence >= 0.4:
+        vibes.append('Hype')
+    if valence >= 0.4 and valence <= 0.7 and energy < 0.5:
+        vibes.append('Romantic')
+    if energy > 0.8 and valence < 0.4:
+        vibes.append('Aggressive')
+    if energy > 0.7 and tempo > 120:
+        vibes.append('Workout')
+    if instrumentalness > 0.3:
+        vibes.append('Focus')
+    if danceability > 0.7:
+        vibes.append('Party')
+
+    return vibes
