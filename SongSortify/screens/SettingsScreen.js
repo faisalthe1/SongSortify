@@ -61,11 +61,6 @@ export default function SettingsScreen({ navigation }) {
           <Text style={styles.sectionLabel}>Account</Text>
           <View style={styles.group}>
             <SettingItem
-              icon={<MaterialIcons name="person-outline" size={20} color="#4ADE80" />}
-              label="Edit Profile"
-              onPress={() => navigateOrAlert('Profile', 'Edit Profile')}
-            />
-            <SettingItem
               icon={<MaterialIcons name="security" size={20} color="#60A5FA" />}
               label="Privacy & Security"
               onPress={() => navigateOrAlert('Privacy', 'Privacy & Security')}
