@@ -94,6 +94,8 @@ We created separate classes for sorting the genre, year, and artist and implemen
 
 We made the playlist service class after recalling the SOLID principles. The addition of this class allows us to depend on the abstractions and the playlist service class instead of the playlist. By doing this, we rely on the high level module instead of the low level module.
 
+We changed the sort track to show that the sorting strategy is passed in. We also decided to add a dependency arrow from PlaylistService to the SortInterfacee to show that the Playlist service depends on abstraction as emphasized in the SOLID Principles.
+
 
 
  > * Perform a new sprint plan like you did in Phase II.
