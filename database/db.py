@@ -92,7 +92,7 @@ def get_or_create_genre(name, type): # name is category name, type is the type o
     with get_connection() as conn:
         row = conn.execute(
             # chekcs if there is a genre with the name and type already, '?' is a placeholder
-            'SELECT * FROM genres WHERE name = ? AND type = ?' (name, type)
+            'SELECT * FROM genres WHERE name = ? AND type = ?', (name, type)
         ).fetchone()
         if row is None: # if it doesnt exist yet, it inserts the name and type and creates a genre id
             conn.execute(
@@ -105,4 +105,10 @@ def get_or_create_genre(name, type): # name is category name, type is the type o
     # returns a tuple (id, name, type)
     return genre_id
 
-
+def add_song_genre(song_id, genre_id): # song_id is the id of the song from liked_songs, genre_id is the id from creating genre
+    with get_connection() as conn:
+        conn.execute(
+            # inserts into song_genres. if the combo exists, it skips
+            'INSERT OR IGNORE INTO song_genres (song_id, genre_id) VALUES (?, ?)',
+            (song_id, genre_id)
+        )
