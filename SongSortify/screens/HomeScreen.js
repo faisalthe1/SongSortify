@@ -41,8 +41,9 @@ export default function HomeScreen({ navigation }) {
             <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
                 <Ionicons name="settings-outline" size={30} color="#9ca3af" />
             </TouchableOpacity>
-          </View>
-        <ScrollView>
+        </View>
+        <View style={styles.headerDivider} />
+        <ScrollView contentContainerStyle={styles.scrollContent}>
 
             {/* Welcome */}
             <Text style={styles.welcomeBack}>Welcome back,</Text>
@@ -84,7 +85,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0d0d0d',
-    padding: 20,
+  },
+
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 24,
   },
 
   settingsRow: {
@@ -200,6 +205,15 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+
+  headerDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
   },
 
   yourMixesText: {
