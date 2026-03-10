@@ -64,6 +64,7 @@ def map_vibes(af): # audio features (af) , returns numerical values
     danceability = af.get('danceability', 0)
     tempo = af.get('tempo', 0)
     instrumentalness = af.get('instrumentalness', 0)
+    acousticness = af.get('acousticness', 0)
 
     if energy < 0.4:
         vibes.append('Chill')
@@ -71,7 +72,7 @@ def map_vibes(af): # audio features (af) , returns numerical values
         vibes.append('Upbeat')
     if valence < 0.3:
         vibes.append('Sad')
-    if energy > 0.8 and valence >= 0.4:
+    if energy > 0.8 and valence >= 0.4 and danceability > 0.6:
         vibes.append('Hype')
     if valence >= 0.4 and valence <= 0.7 and energy < 0.5:
         vibes.append('Romantic')
@@ -83,5 +84,18 @@ def map_vibes(af): # audio features (af) , returns numerical values
         vibes.append('Focus')
     if danceability > 0.7:
         vibes.append('Party')
+    if energy < 0.4 and valence < 0.4 and tempo < 105:
+        vibes.append('Late Night')
+    if acousticness > 0.6 and energy < 0.5:
+        vibes.append('Melodic')
 
     return vibes
+
+def map_genres(spotify_genres): # list of genre strings the spotify returns, like 'rap', 'hiphop'
+    matched = set() # prevents duplicated genres
+    for spotify_genre in spotify_genres:
+        spotify_genre_lower = spotify_genre.lower()
+        for key, value in GENRE_MAP.items():
+            if key in spotify_genre_lower:
+                matched.add(value)
+    return list(matched)
