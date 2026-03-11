@@ -103,10 +103,19 @@ def map_genres(spotify_genres): # list of genre strings the spotify returns, lik
 
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
+    # gets the token again from frontend to find the account
     token = request.headers.get('Authorization')
     if not token:
         return jsonify({'error': 'Missing Authorization header'}), 401
     token = token.replace('Bearer ', '')
     headers = {'Authorization': f'Bearer {token}'}
 
+    # similar to the route before, it gets the user
     me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
+    if me_response.status_code != 200:
+        return jsonify(me_response.json()), me_response.status_code
+    spotify_id = me_response.json().get('id')
+    user = db.get_user_by_spotify_id(spotify_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    user_id = user[0]
