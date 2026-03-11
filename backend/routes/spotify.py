@@ -119,3 +119,19 @@ def tag_songs():
     if not user:
         return jsonify({'error': 'User not found'}), 404
     user_id = user[0]
+
+    # gets the liked songs based on the user
+    songs = db.get_liked_songs(user_id) # pulls tuple id[0], user_id[1], spotify_track_id[1], title[3], artist[4], album[5], year[5], duration_ms[7], added_at[8]
+    if not songs:
+        return jsonify({'error': 'No liked songs found'}), 404
+    
+    track_map = {song[2]: song[0] for song in songs} # creates a dictionary for the songs 'song: songid'
+    track_ids = list(track_map.keys()) # creates a list of all the songs that it pulled
+
+    for i in range(0, len(track_ids), 100):
+        batch = track_ids[i:i+100]
+        af_response = requests.get(
+            'https://api.spotify.com/v1/audio-features',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
