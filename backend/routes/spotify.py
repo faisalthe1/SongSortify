@@ -100,3 +100,13 @@ def map_genres(spotify_genres): # list of genre strings the spotify returns, lik
             if key in spotify_genre_lower:
                 matched.add(value)
     return list(matched)
+
+@spotify_bp.route('/spotify/tag-songs')
+def tag_songs():
+    token = request.headers.get('Authorization')
+    if not token:
+        return jsonify({'error': 'Missing Authorization header'}), 401
+    token = token.replace('Bearer ', '')
+    headers = {'Authorization': f'Bearer {token}'}
+
+    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
