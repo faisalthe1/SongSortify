@@ -7,11 +7,12 @@ import { ScreenContainer } from '../components/ScreenContainer';
 import { clearTokens } from '../services/SpotifyAuth';
 import { colors, typography } from '../themes/tokens';
 
-export default function ResultsScreen ({  }) {
+export default function ResultsScreen ({ songs = [] }) {
      
     const renderSong = ({ item, index }) => {
+        return (
             <View style={styles.songRow}>
-            <Text style={styles.songindex}>{index + 1}</Text>
+            <Text style={styles.songIndex}>{index + 1}</Text>
         
             {item.image? (
             <Image source={{ uri: item.image }} style={styles.songImage} />
@@ -32,7 +33,7 @@ export default function ResultsScreen ({  }) {
             <Text style={styles.songDuration}>{item.duration}
             </Text>
             </View>
-            
+        );
     };
 
     return (
@@ -62,7 +63,7 @@ export default function ResultsScreen ({  }) {
                     ListHeaderComponent={
                         <View style={styles.topSection}>
                             <View style={styles.playlistRow}>
-                                <View style={styles.playlist.Image}>
+                                <View style={styles.playlistImage}>
                                     <MaterialIcons name="music-note" size={34} color={colors.textSecondary} />
                                     </View>
 
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
      songDuration: {
         color: colors.textSecondary,
         ...typography.body,
-        marginLefft: 12
+        marginLeft: 12
     },
 
     saveButton: {
