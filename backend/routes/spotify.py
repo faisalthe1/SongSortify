@@ -128,10 +128,31 @@ def tag_songs():
     track_map = {song[2]: song[0] for song in songs} # creates a dictionary for the songs 'song: songid'
     track_ids = list(track_map.keys()) # creates a list of all the songs that it pulled
 
+    # from spotify api documentation: endpoints only accept 100 songs at a time
+    # for loop splits the list into different lists essentially, with 100 songs
+    # EX: 0-99, 100-199, etc.
     for i in range(0, len(track_ids), 100):
-        batch = track_ids[i:i+100]
+        batch = track_ids[i:i+100] # grabs the current list of 100 songs
+
+        # returns the audio features function (bpm, instrumentalness, etc.)
         af_response = requests.get(
             'https://api.spotify.com/v1/audio-features',
             headers=headers,
             params={'ids': ','.join(batch)}
         )
+        if af_response.status_code != 200:
+            continue
+        # turns into json and adds the audio features based on the song
+        # 'id': 'track1', 'energy': 0.8, 'valence': 0.3, ...
+        for af in af_response.json().get('audio_features', []): # loops through each song audio
+            # sometimes theres no audio features, will fix later
+            if not af:
+                continue
+            song_id = track_map.get(af['id']) # gets song from dictionary
+            if not song_id:
+                continue
+            # === IMPORTANT ===
+            # REFER TO THIS WHEN ADDING ARTIST AND YEAR MAYBE
+            for vibe in map_vibes(af):
+                genre_id = db.get_or_create_genre(vibe, 'vibe')
+                db.add_song_genre(song_id, genre_id) # links song to the vibe
