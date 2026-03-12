@@ -151,8 +151,37 @@ def tag_songs():
             song_id = track_map.get(af['id']) # gets song from dictionary
             if not song_id:
                 continue
-            # === IMPORTANT ===
-            # REFER TO THIS WHEN ADDING ARTIST AND YEAR MAYBE
             for vibe in map_vibes(af):
                 genre_id = db.get_or_create_genre(vibe, 'vibe')
                 db.add_song_genre(song_id, genre_id) # links song to the vibe
+
+    # dictionary for artists to song ids
+    # useful b/c artists have multiple songs
+    artist_id_map = {}
+
+    # only accepts 50
+    for i in range(0, len(track_ids), 50):
+        batch = track_ids[i:i+50]
+        # gets the track id
+        tracks_response = requests.get(
+            'https://api.spotify.com/v1/tracks',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if tracks_response.status_code != 200:
+            continue
+        # gets track id to look up song id in the track map and gets the artist id
+        for track in tracks_response.json().get('tracks', []):
+            if not track:
+                continue
+            track_id = track.get('id')
+            song_id = track_map.get(track_id)
+            # goes into the artists list and grabs the first artist id
+            artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
+            # ensures artist and song id are found
+            if artist_id and song_id:
+                # if the artist id isnt in the list
+                if artist_id not in artist_id_map:
+                    artist_id_map[artist_id] = []
+                # adds song id to artist id
+                artist_id_map[artist_id].append(song_id)
