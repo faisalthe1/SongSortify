@@ -314,3 +314,26 @@ def sort_preview():
         'group_count': len(grouped),
         'groups': grouped
     })
+
+# endpoint for displaying artists
+@spotify_bp.route('/spotify/artists')
+def get_artists():
+    token = _extract_token()
+    if not token:
+        return jsonify({'error': 'Missing Authorization header'}), 401
+    
+    headers = {'Authorization': f'Bearer {token}'}
+    # gets current spotify user
+    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
+    if me_response.status_code != 200:
+        return jsonify(me_response.json()), me_response.status_code
+    
+    # gets id
+    spotify_id = me_response.json.get('id')
+    # looks up the user in db
+    user = db.get_user_by_spotify_id(spotify_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    # db user id
+    artists = db.get_user_artists(user[0])
+    return jsonify({'artists': artists})
