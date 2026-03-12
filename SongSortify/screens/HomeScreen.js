@@ -4,11 +4,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useState, useEffect } from 'react';
 import { getAccessToken } from '../services/SpotifyAuth';
-
+import { getAccessToken } from '../services/SpotifyAuth';
 export default function HomeScreen({ navigation }) {
 
   const [username, setUsername] = useState('');
   const [likedSongs, setLikedSongs] = useState(0);
+
+  const tagSongs = async() => {
+    const token = await getAccessToken();
+    const response = await fetch('http://YOUR_IP:5000/spotify/tag-songs', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await response.json();
+    console.log(data);
+  };
 
   useEffect(() => { // useEffect runs when the screen loads
     async function fetchSpotifyData() {
