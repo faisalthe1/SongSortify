@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, StatusBar } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar, ImageBackground } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -58,19 +58,40 @@ export default function CategorySelection({ navigation }) {
             {selected === 'Vibe' && (
                 <View style={styles.vibeView}>
                     <View style={styles.grid}>
-                        {tabOptions.Vibe.map((option) => (
-                            <TouchableOpacity
-                                key={option.name}
-                                onPress={() => toggleOption(option.name)}
-                                style={[
-                                    styles.vibeCard,
-                                    { backgroundColor: option.color },
-                                    selectedOptions.includes(option.name) && styles.selectedVibeCard
-                                ]}
-                            >
-                                <Text style={styles.vibeText}>{option.name}</Text>
-                            </TouchableOpacity>
-                        ))}
+                        {tabOptions.Vibe.map((option) => {
+                            const isSelected = selectedOptions.includes(option.name);
+
+                            return (
+                                <TouchableOpacity
+                                    key={option.name}
+                                    onPress={() => toggleOption(option.name)}
+                                    style={[
+                                        styles.vibeCard,
+                                        !option.image && { backgroundColor: option.color },
+                                        isSelected && styles.selectedVibeCard
+                                    ]}
+                                >
+                                    {option.image ? (
+                                        <ImageBackground
+                                            source={option.image}
+                                            style={styles.vibeBackground}
+                                            imageStyle={styles.vibeBackgroundImage}
+                                        >
+                                            <View style={styles.vibeImageShade} />
+                                            <Text style={styles.vibeText}>{option.name}</Text>
+                                        </ImageBackground>
+                                    ) : (
+                                        <Text style={styles.vibeText}>{option.name}</Text>
+                                    )}
+
+                                    {isSelected ? (
+                                        <View style={styles.vibeSelectedBadge}>
+                                            <MaterialIcons name="check-circle" size={22} color="#1DB954" />
+                                        </View>
+                                    ) : null}
+                                </TouchableOpacity>
+                            );
+                        })}
                     </View>
                 </View>
             )}
@@ -275,18 +296,41 @@ const styles = StyleSheet.create({
     },
     vibeCard: {
         backgroundColor: '#1DB954',
-        width: 40,
         height: 180,
-        padding: 10,
         width: '45%',
         margin: '2%',
         borderRadius: 10,
         alignItems: 'center',
-        justifyContent: 'center'
-,    },
+        justifyContent: 'center',
+        overflow: 'hidden',
+        position: 'relative',
+    },
+    vibeBackground: {
+        width: '100%',
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    vibeBackgroundImage: {
+        borderRadius: 10,
+    },
+    vibeImageShade: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(0,0,0,0.18)',
+    },
     selectedVibeCard: {
-        borderWidth: 4,
-        borderColor: '#1DB954',
+        shadowColor: '#1DB954',
+        shadowOpacity: 0.35,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 6,
+    },
+    vibeSelectedBadge: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        backgroundColor: 'rgba(0,0,0,0.45)',
+        borderRadius: 999,
     },
     // GENRE CARD
     genreText: {
