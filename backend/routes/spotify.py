@@ -33,19 +33,23 @@ def get_liked_songs():
     else:
         user_id = user[0]
 
-    # Fetch liked songs from Spotify
-    response = requests.get(
-        'https://api.spotify.com/v1/me/tracks',
-        headers=headers
-    )
-    if response.status_code != 200:
-        return jsonify(response.json()), response.status_code
+    # stores all the liked songs
+    all_items = []
+    url = 'https://api.spotify.com/v1/me/tracks'
+    params = {'limit': 50} # returns 50 songs instead of 20 per page
 
-    data = response.json()
+    while url:
+        response = requests.get(url, headers=headers, params=params) # gets current page of all 50 songs
+        if response.status_code != 200:
+            return jsonify(response.json()), response.status_code
+        data = response.json()
+        all_items.extend(data.get('items', [])) # adds the 50 songs into the list
+        url = data.get('next') # returns URL to the next page
+        params = {} # clears the params
 
-    # Save liked songs to database
+    # stores all the songs into the database
     db.delete_user_liked_songs(user_id)
-    for item in data.get('items', []):
+    for item in all_items:
         track = item.get('track')
         if track:
             track_id = track.get('id')
@@ -53,8 +57,7 @@ def get_liked_songs():
             artist = track.get('artists', [{}])[0].get('name', '') if track.get('artists') else ''
             if track_id:
                 db.add_liked_song(user_id, track_id, title, artist)
-
-    return jsonify(data)
+    return jsonify({'items': all_items, 'total': len(all_items)})
 
 # maps the songs to the vibe
 # spotify has a feature where it grab numerical values from its api which are attached to songs
