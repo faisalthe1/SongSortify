@@ -329,7 +329,7 @@ def get_artists():
         return jsonify(me_response.json()), me_response.status_code
     
     # gets id
-    spotify_id = me_response.json.get('id')
+    spotify_id = me_response.json().get('id')
     # looks up the user in db
     user = db.get_user_by_spotify_id(spotify_id)
     if not user:
