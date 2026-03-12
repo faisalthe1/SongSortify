@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS liked_songs (
     spotify_track_id TEXT NOT NULL,
     title TEXT NOT NULL,
     artist TEXT NOT NULL,
+    artist_id TEXT,
+    artist_image TEXT,
     album TEXT,
     year INTEGER,
     duration_ms INTEGER,
