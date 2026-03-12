@@ -360,7 +360,7 @@ def get_artists():
     # gets current spotify user
     me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
     if me_response.status_code != 200:
-        return jsonify(me_response.json()), me_response.status_code
+        return jsonify({'error': 'Spotify auth error', 'status': me_response.status_code}), me_response.status_code
     
     # gets id
     spotify_id = me_response.json().get('id')
