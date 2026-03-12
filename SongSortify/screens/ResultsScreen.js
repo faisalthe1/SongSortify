@@ -15,35 +15,30 @@ const songs = [
         id: '1',
         title: 'Midnight City',
         artist: 'M83',
-        duration: '4:03',
         image: null
     },
     {
     id: '2',
     title: 'Weightless',
     artist: 'Marconi Union',
-    duration: '8:00',
     image: null
     },
     {
     id: '3',
     title: 'Lose Yourself',
     artist: 'Eminem',
-    duration: '5:26',
     image: null
     },
     {
     id: '4',
     title: 'Blinding Lights',
     artist: 'The Weeknd',
-    duration: '3:20',
     image: null,
     },
     {
     id: '5',
     title: 'Mr. Brightside',
     artist: 'The Killers',
-    duration: '3:42',
     image: null
     },
 
@@ -51,7 +46,6 @@ const songs = [
     id: '6',
     title: 'Sunflower',
     artist: 'Post Malone',
-    duration: '2:38',
     image: null,
     },
 
@@ -59,13 +53,20 @@ const songs = [
     id: '7',
     title: 'Flashing Lights',
     artist: 'Kanye West',
-    duration: '3:57',
+    image: null,
+    },
+
+    {
+    id: '8',
+    title: 'Lemonade',
+    artist: 'Tay-K',
     image: null,
     }
 
 ];
 
 export default function ResultsScreen ({navigation}) {
+    const [songList, setSongList] = useState(songs);
     const [isSaving, setIsSaving] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
 
@@ -90,6 +91,10 @@ export default function ResultsScreen ({navigation}) {
         }, 1200);
     };
 
+    const removeSong = (id) => {
+        setSongList(prev => prev.filter(song => song.id !== id));
+    }
+
     const renderSong = ({ item, index }) => {
         return (
             <View style={styles.songRow}>
@@ -111,8 +116,9 @@ export default function ResultsScreen ({navigation}) {
              </Text>
             </View>
 
-            <Text style={styles.songDuration}>{item.duration}
-            </Text>
+            <TouchableOpacity onPress={() => removeSong(item.id)} style={styles.removeButton}>
+                <MaterialIcons name="close" size={20} color="#8E8E93"/>
+            </TouchableOpacity>
             </View>
         );
     };
@@ -149,7 +155,7 @@ export default function ResultsScreen ({navigation}) {
                 </View>
 
                 <FlatList
-                    data={songs}
+                    data={songList}
                     keyExtractor={(item) => item.id.toString()}
                     renderItem={renderSong}
                     showsVerticalScrollIndicator={false}
@@ -209,10 +215,14 @@ const styles = StyleSheet.create({
     },
     songList: {
         paddingHorizontal: 16,
-        paddingBottom: 16,
+        paddingBottom: 120,
     },
     topSection: {
-        marginBottom: 26,
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        paddingBottom: 20,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: 'rgba(255,255,255,0.12)',
     },
 
     playlistRow: {
@@ -221,8 +231,8 @@ const styles = StyleSheet.create({
     },
 
     playlistImage: {
-        width: 118,
-        height: 118,
+        width: 130,
+        height: 130,
         borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.03)',
         borderWidth: 1,
@@ -354,5 +364,10 @@ const styles = StyleSheet.create({
     saveButtonTextSaved: {
         color: '#A7A7A7',
     },
+
+    removeButton: {
+        padding: 8,
+        marginLeft: 8,
+    }
 
 });
