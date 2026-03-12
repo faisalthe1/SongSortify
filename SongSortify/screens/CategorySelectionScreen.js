@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, StatusBar, ImageBackground } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar, ImageBackground, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -180,12 +180,17 @@ export default function CategorySelection({ navigation }) {
                     <View style={styles.grid}>
                         {artists.map((artist) => (
                             <TouchableOpacity
-                                key={artist}
-                                onPress={() => toggleOption(artist)}
+                                key={artist.name}
+                                onPress={() => toggleOption(artist.name)}
                                 style={styles.artistLayout}
                             >
-                                <View style={[styles.artistCard, selectedOptions.includes(artist) && styles.selectedArtist]} />
-                                <Text style={[styles.artistText, selectedOptions.includes(artist) && styles.selectedArtistText]}>{artist}</Text>
+                                {artist.image ? (
+                                    <Image source={{ uri: artist.image }} style={[styles.artistCard, selectedOptions.includes(artist.name) &&
+                                        styles.selectedArtist]} />
+                                ) : (
+                                    <View style={[styles.artistCard, selectedOptions.includes(artist.name) && styles.selectedArtist]} />
+                                )}
+                                <Text style={[styles.artistText, selectedOptions.includes(artist.name) && styles.selectedArtistText]}>{artist.name}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
