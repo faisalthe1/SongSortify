@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Header } from '../components/Header';
 import { SettingItem } from '../components/Cards';
 import { ScreenContainer } from '../components/ScreenContainer';
-import { clearTokens } from '../services/SpotifyAuth';
+import { clearTokens, getAccessToken } from '../services/SpotifyAuth';
+import { syncSongs } from '../services/SyncSongs';
 import { colors, typography } from '../themes/tokens';
 
 export default function SettingsScreen({ navigation }) {
+  const [isSyncing, setIsSyncing] = useState(false);
+
   const navigateOrAlert = (routeName, label) => {
     const routeNames = navigation.getState()?.routeNames ?? [];
     if (routeNames.includes(routeName)) {
@@ -42,6 +45,34 @@ export default function SettingsScreen({ navigation }) {
     );
   };
 
+  const onSyncSongs = async () => {
+    if (isSyncing) {
+      return;
+    }
+
+    setIsSyncing(true);
+
+    try {
+      const token = await getAccessToken();
+
+      if (!token) {
+        throw new Error('No Spotify access token found. Please log in again.');
+      }
+
+      const likedSongs = await syncSongs(token);
+      const syncedCount = likedSongs?.total ?? 0;
+
+      Alert.alert(
+        'Sync complete',
+        `Synced ${syncedCount} liked songs into the database.`
+      );
+    } catch (error) {
+      Alert.alert('Sync failed', error?.message ?? 'Could not sync songs.');
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   return (
     <ScreenContainer>
       <Header
@@ -57,6 +88,18 @@ export default function SettingsScreen({ navigation }) {
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Library</Text>
+          <View style={styles.group}>
+            <SettingItem
+              icon={<MaterialIcons name="sync" size={20} color="#22C55E" />}
+              label="Sync Songs"
+              value={isSyncing ? 'Syncing...' : undefined}
+              onPress={isSyncing ? undefined : onSyncSongs}
+            />
+          </View>
+        </View>
+
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Account</Text>
           <View style={styles.group}>
