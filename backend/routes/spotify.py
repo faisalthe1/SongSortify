@@ -298,8 +298,16 @@ def sort_preview():
 
     payload = request.get_json(silent=True) or {}
     selected_options = payload.get('selected_options', {})
-    selected_years = set(selected_options.get('Year', []))
+    selected_year_values = selected_options.get('Year', [])
+    selected_years = set(selected_year_values)
     selected_artists = set(selected_options.get('Artist', []))
+
+    # Allow both decade filters (e.g. "2010s") and exact year filters (e.g. "2016")
+    selected_exact_years = set()
+    for value in selected_year_values:
+        value_text = str(value).strip()
+        if value_text.isdigit():
+            selected_exact_years.add(int(value_text))
 
     headers = {'Authorization': f'Bearer {token}'}
     me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
@@ -329,19 +337,25 @@ def sort_preview():
         year = song[6]
         decade = _year_bucket(year)
 
-        year_match = not selected_years or decade in selected_years
+        year_match = (
+            not selected_year_values
+            or decade in selected_years
+            or (year is not None and year in selected_exact_years)
+        )
         artist_match = not selected_artists or artist in selected_artists
         if not (year_match and artist_match):
             continue
 
         matched_count += 1
-        bucket_key = f'{decade} - {artist}'
+        year_label = str(year) if year is not None and year in selected_exact_years else decade
+        bucket_key = f'{year_label} - {artist}'
         grouped.setdefault(bucket_key, []).append({
             'spotify_track_id': song_id,
             'title': title,
             'artist': artist,
             'year': year,
-            'decade': decade
+            'decade': decade,
+            'year_label': year_label
         })
 
     return jsonify({
