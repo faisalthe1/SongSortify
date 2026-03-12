@@ -71,7 +71,7 @@ def get_liked_songs():
         params = {} # clears the params
 
     # collects unique artist ID from tracks
-    artist_id_to_tracks = {}
+    artist_song_count = {}
     # loops through liked songs
     for item in all_items:
         track = item.get('track')
@@ -82,15 +82,17 @@ def get_liked_songs():
         if artist_id:
             # appends the song onto a dictionary, which gives unique id to songs
             # {drake: 'God's Plan', 'Passionfruit'}
-            artist_id_to_tracks.setdefault(artist_id, []).append(item)
+            artist_song_count[artist_id] = artist_song_count.get(artist_id, 0) + 1
+
+    # only fetch images for artists with 5+ songs (reduces API calls)
+    eligible_artist_ids = [aid for aid, count in artist_song_count.items() if count >= 5]
 
     # batches the artist images 50 at a time
-    # empty image map that takes a user id and assigns it to their image url
+    # empty image map that takes an artist id and assigns it to their image url
     artist_image_map = {}
-    artist_ids = list(artist_id_to_tracks.keys())
     # as listed, spotify only allows 50 artist ids per request
-    for i in range(0, len(artist_ids), 50):
-        batch = artist_ids[i:i+50]
+    for i in range(0, len(eligible_artist_ids), 50):
+        batch = eligible_artist_ids[i:i+50]
         ar = requests.get(
             'https://api.spotify.com/v1/artists',
             headers=headers,
