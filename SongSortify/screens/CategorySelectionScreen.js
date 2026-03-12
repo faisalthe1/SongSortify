@@ -25,16 +25,20 @@ export default function CategorySelection({ navigation }) {
 
     // for now, handles displaying artists
     useEffect(() => {
-    async function fetchArtists() {
-        const token = await getAccessToken();
-        // may need to change url depending on server
-        const response = await fetch('http://10.12.179.50:5001/spotify/artists', {
-            headers: { Authorization:   `Bearer ${token}` }
-        });
-        const data = await response.json();
-        setArtists(data.artists);
-    }
-    fetchArtists();
+        async function fetchArtists() {
+            try {
+                const token = await getAccessToken();
+                // may need to change url depending on server
+                const response = await fetch('http://10.12.179.50:5001/spotify/artists', {
+                    headers: { Authorization:   `Bearer ${token}` }
+                });
+                const data = await response.json();
+                setArtists(data.artists);
+            } catch (err) {
+                console.log('Error fetching artists:', err.message);
+            }
+        }
+        fetchArtists();
     }, []);
 
     // toggles options
