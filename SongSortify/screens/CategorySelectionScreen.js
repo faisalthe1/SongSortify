@@ -1,13 +1,16 @@
-import { StyleSheet, Text, View, TouchableOpacity, StatusBar } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar, ImageBackground, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { tabOptions } from '../constants/categories';
 import { ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { getAccessToken } from '../services/SpotifyAuth';
 
 const options = ['Vibe', 'Genre', 'Year', 'Artist'];
+
+
 
 export default function CategorySelection({ navigation }) {
 
@@ -16,6 +19,28 @@ export default function CategorySelection({ navigation }) {
 
     // for toggling options
     const [selectedOptions, setSelectedOptions] = useState([]);
+
+    // for displaying certain artists
+    const [artists, setArtists] = useState([]);
+
+    // for now, handles displaying artists
+    useEffect(() => {
+        async function fetchArtists() {
+            try {
+                const token = await getAccessToken();
+                // may need to change url depending on server
+                const response = await fetch('http://10.13.229.136:5001/spotify/artists', {
+                    headers: { Authorization:   `Bearer ${token}` }
+                });
+                const data = await response.json();
+                console.log('First artist:', JSON.stringify(data.artists[0]));
+                setArtists(data.artists);
+            } catch (err) {
+                console.log('Error fetching artists:', err.message);
+            }
+        }
+        fetchArtists();
+    }, []);
 
     // toggles options
     const toggleOption = (name) => {
@@ -58,19 +83,40 @@ export default function CategorySelection({ navigation }) {
             {selected === 'Vibe' && (
                 <View style={styles.vibeView}>
                     <View style={styles.grid}>
-                        {tabOptions.Vibe.map((option) => (
-                            <TouchableOpacity
-                                key={option.name}
-                                onPress={() => toggleOption(option.name)}
-                                style={[
-                                    styles.vibeCard,
-                                    { backgroundColor: option.color },
-                                    selectedOptions.includes(option.name) && styles.selectedVibeCard
-                                ]}
-                            >
-                                <Text style={styles.vibeText}>{option.name}</Text>
-                            </TouchableOpacity>
-                        ))}
+                        {tabOptions.Vibe.map((option) => {
+                            const isSelected = selectedOptions.includes(option.name);
+
+                            return (
+                                <TouchableOpacity
+                                    key={option.name}
+                                    onPress={() => toggleOption(option.name)}
+                                    style={[
+                                        styles.vibeCard,
+                                        !option.image && { backgroundColor: option.color },
+                                        isSelected && styles.selectedVibeCard
+                                    ]}
+                                >
+                                    {option.image ? (
+                                        <ImageBackground
+                                            source={option.image}
+                                            style={styles.vibeBackground}
+                                            imageStyle={styles.vibeBackgroundImage}
+                                        >
+                                            <View style={styles.vibeImageShade} />
+                                            <Text style={styles.vibeText}>{option.name}</Text>
+                                        </ImageBackground>
+                                    ) : (
+                                        <Text style={styles.vibeText}>{option.name}</Text>
+                                    )}
+
+                                    {isSelected ? (
+                                        <View style={styles.vibeSelectedBadge}>
+                                            <MaterialIcons name="check-circle" size={22} color="#1DB954" />
+                                        </View>
+                                    ) : null}
+                                </TouchableOpacity>
+                            );
+                        })}
                     </View>
                 </View>
             )}
@@ -133,14 +179,21 @@ export default function CategorySelection({ navigation }) {
             {selected === 'Artist' && (
                 <View style={styles.artistView}>
                     <View style={styles.grid}>
-                        {tabOptions.Artist.map((option) => (
+                        {artists.map((artist) => (
                             <TouchableOpacity
-                                key={option.name}
-                                onPress={() => toggleOption(option.name)}
+                                key={artist.name}
+                                onPress={() => toggleOption(artist.name)}
                                 style={styles.artistLayout}
                             >
-                                <View style={[styles.artistCard, { backgroundColor: option.color }, selectedOptions.includes(option.name) && styles.selectedArtist]} />
-                                <Text style={[styles.artistText, selectedOptions.includes(option.name) && styles.selectedArtistText]}>{option.name}</Text>
+                                {artist.image ? (
+                                    <Image source={{ uri: artist.image }} style={[styles.artistCard, selectedOptions.includes(artist.name) &&
+                                        styles.selectedArtist]} />
+                                ) : (
+                                    <View style={[styles.artistCard, styles.artistPlaceholder, selectedOptions.includes(artist.name) && styles.selectedArtist]}>
+                                        <MaterialIcons name='music-note' size={28} color="#939191" />
+                                    </View>
+                                )}
+                                <Text style={[styles.artistText, selectedOptions.includes(artist.name) && styles.selectedArtistText]}>{artist.name}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -281,18 +334,41 @@ const styles = StyleSheet.create({
     },
     vibeCard: {
         backgroundColor: '#1DB954',
-        width: 40,
         height: 180,
-        padding: 10,
         width: '45%',
         margin: '2%',
         borderRadius: 10,
         alignItems: 'center',
-        justifyContent: 'center'
-,    },
+        justifyContent: 'center',
+        overflow: 'hidden',
+        position: 'relative',
+    },
+    vibeBackground: {
+        width: '100%',
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    vibeBackgroundImage: {
+        borderRadius: 10,
+    },
+    vibeImageShade: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(0,0,0,0.18)',
+    },
     selectedVibeCard: {
-        borderWidth: 4,
-        borderColor: '#1DB954',
+        shadowColor: '#1DB954',
+        shadowOpacity: 0.35,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 6,
+    },
+    vibeSelectedBadge: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        backgroundColor: 'rgba(0,0,0,0.45)',
+        borderRadius: 999,
     },
     // GENRE CARD
     genreText: {
@@ -392,5 +468,10 @@ const styles = StyleSheet.create({
         paddingTop: 80,
         paddingHorizontal: '5%',
         paddingBottom: 20,
-    }
+    },
+    artistPlaceholder: {
+        backgroundColor: '#161515',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 });
