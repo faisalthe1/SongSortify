@@ -78,13 +78,15 @@ def get_liked_songs():
             track_id = track.get('id')
             title = track.get('name', '')
             artist = track.get('artists', [{}])[0].get('name', '') if track.get('artists') else ''
+            artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
+            artist_image = artist_image_map.get(artist_id)
             album_data = track.get('album') or {}
             album_name = album_data.get('name')
             release_date = album_data.get('release_date', '')
             year = int(str(release_date)[:4]) if str(release_date)[:4].isdigit() else None
             duration_ms = track.get('duration_ms')
             if track_id:
-                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms)
+                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms, artist_id, artist_image)
     return jsonify({'items': all_items, 'total': len(all_items)})
 
 # maps the songs to the vibe
