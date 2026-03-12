@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 import requests
 from database import db
-from genre_map import GENRE_MAP
+from .genre_map import GENRE_MAP
 
 # used to register all routes at once
 spotify_bp = Blueprint('spotify', __name__)
