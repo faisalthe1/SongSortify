@@ -10,6 +10,8 @@ const CLIENT_ID = process.env.EXPO_PUBLIC_SPOTIFY_CLIENT_ID;
 
 // tells spotify what permissions are used for the app
 const SCOPES = [
+    'user-read-private', // lets the backend call /v1/me for the current Spotify user profile
+    'user-read-email', // lets the backend read the email field it stores with the user
     'user-library-read', // reads the acc's liked songs
     'playlist-modify-public', // can create or add to public playlist
     'playlist-modify-private', // can create or add to private playlist
