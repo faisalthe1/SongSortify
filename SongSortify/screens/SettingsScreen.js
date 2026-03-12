@@ -59,12 +59,13 @@ export default function SettingsScreen({ navigation }) {
         throw new Error('No Spotify access token found. Please log in again.');
       }
 
-      const likedSongs = await syncSongs(token);
+      const { likedSongs, taggedSongs } = await syncSongs(token);
       const syncedCount = likedSongs?.total ?? 0;
+      const taggedCount = taggedSongs?.tagged ?? 0;
 
       Alert.alert(
         'Sync complete',
-        `Synced ${syncedCount} liked songs into the database.`
+        `Synced ${syncedCount} liked songs and tagged ${taggedCount} songs.`
       );
     } catch (error) {
       Alert.alert('Sync failed', error?.message ?? 'Could not sync songs.');
