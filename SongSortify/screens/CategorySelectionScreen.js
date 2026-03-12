@@ -29,7 +29,7 @@ export default function CategorySelection({ navigation }) {
             try {
                 const token = await getAccessToken();
                 // may need to change url depending on server
-                const response = await fetch('http://10.12.179.50:5001/spotify/artists', {
+                const response = await fetch('http://10.13.229.136:5001/spotify/artists', {
                     headers: { Authorization:   `Bearer ${token}` }
                 });
                 const data = await response.json();
