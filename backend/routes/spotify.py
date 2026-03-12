@@ -6,13 +6,36 @@ from .genre_map import GENRE_MAP
 # used to register all routes at once
 spotify_bp = Blueprint('spotify', __name__)
 
+
+def _extract_token():
+    """Read bearer token from Authorization header."""
+    auth_header = request.headers.get('Authorization', '')
+    if not auth_header.startswith('Bearer '):
+        return None
+    return auth_header.replace('Bearer ', '', 1).strip()
+
+
+def _year_bucket(year):
+    if year is None:
+        return 'Unknown'
+    if year >= 2020:
+        return '2020s'
+    if year >= 2010:
+        return '2010s'
+    if year >= 2000:
+        return '2000s'
+    if year >= 1990:
+        return '1990s'
+    if year >= 1980:
+        return '1980s'
+    return 'Older'
+
 # defined the url so the frontend will get the liked songs
 @spotify_bp.route('/spotify/liked-songs')
 def get_liked_songs():
-    token = request.headers.get('Authorization')
+    token = _extract_token()
     if not token:
         return jsonify({'error': 'Missing Authorization header'}), 401
-    token = token.replace('Bearer ', '')
 
     headers = {'Authorization': f'Bearer {token}'}
 
@@ -55,8 +78,13 @@ def get_liked_songs():
             track_id = track.get('id')
             title = track.get('name', '')
             artist = track.get('artists', [{}])[0].get('name', '') if track.get('artists') else ''
+            album_data = track.get('album') or {}
+            album_name = album_data.get('name')
+            release_date = album_data.get('release_date', '')
+            year = int(str(release_date)[:4]) if str(release_date)[:4].isdigit() else None
+            duration_ms = track.get('duration_ms')
             if track_id:
-                db.add_liked_song(user_id, track_id, title, artist)
+                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms)
     return jsonify({'items': all_items, 'total': len(all_items)})
 
 # maps the songs to the vibe
@@ -107,10 +135,9 @@ def map_genres(spotify_genres): # list of genre strings the spotify returns, lik
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
     # gets the token again from frontend to find the account
-    token = request.headers.get('Authorization')
+    token = _extract_token()
     if not token:
         return jsonify({'error': 'Missing Authorization header'}), 401
-    token = token.replace('Bearer ', '')
     headers = {'Authorization': f'Bearer {token}'}
 
     # similar to the route before, it gets the user
@@ -219,3 +246,71 @@ def tag_songs():
                     db.add_song_genre(song_id, genre_id)
 
     return jsonify({'status': 'done', 'tagged': len(songs)})
+
+
+@spotify_bp.route('/spotify/sort/preview', methods=['POST'])
+def sort_preview():
+    """
+    Preview sorting output using Year and Artist filters.
+    Requires songs to be synced first via /spotify/liked-songs.
+    """
+    token = _extract_token()
+    if not token:
+        return jsonify({'error': 'Missing Authorization header'}), 401
+
+    payload = request.get_json(silent=True) or {}
+    selected_options = payload.get('selected_options', {})
+    selected_years = set(selected_options.get('Year', []))
+    selected_artists = set(selected_options.get('Artist', []))
+
+    headers = {'Authorization': f'Bearer {token}'}
+    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
+    if me_response.status_code != 200:
+        return jsonify(me_response.json()), me_response.status_code
+
+    spotify_id = me_response.json().get('id')
+    user = db.get_user_by_spotify_id(spotify_id)
+    if user is None:
+        return jsonify({
+            'error': 'User not synced yet',
+            'hint': 'Call /spotify/liked-songs first to sync songs'
+        }), 400
+
+    user_id = user[0]
+    songs = db.get_liked_songs(user_id)
+
+    grouped = {}
+    matched_count = 0
+
+    for song in songs:
+        # columns:
+        # id, user_id, spotify_track_id, title, artist, album, year, duration_ms, added_at
+        song_id = song[2]
+        title = song[3]
+        artist = song[4] or 'Unknown Artist'
+        year = song[6]
+        decade = _year_bucket(year)
+
+        year_match = not selected_years or decade in selected_years
+        artist_match = not selected_artists or artist in selected_artists
+        if not (year_match and artist_match):
+            continue
+
+        matched_count += 1
+        bucket_key = f'{decade} - {artist}'
+        grouped.setdefault(bucket_key, []).append({
+            'spotify_track_id': song_id,
+            'title': title,
+            'artist': artist,
+            'year': year,
+            'decade': decade
+        })
+
+    return jsonify({
+        'status': 'ok',
+        'user_id': user_id,
+        'total_songs': len(songs),
+        'matched_songs': matched_count,
+        'group_count': len(grouped),
+        'groups': grouped
+    })
