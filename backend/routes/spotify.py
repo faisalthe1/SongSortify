@@ -185,3 +185,34 @@ def tag_songs():
                     artist_id_map[artist_id] = []
                 # adds song id to artist id
                 artist_id_map[artist_id].append(song_id)
+
+    # unique artist ids into list
+    artist_ids = list(artist_id_map.keys())
+
+    # goes in batches, 50 artist ids
+    for i in range(0, len(artist_ids), 50):
+        batch = artist_ids[i:i+50]
+        # gets the genre data for all the 50 artists that are pulled
+        artists_response = requests.get(
+            'https://api.spotify.com/v1/artists',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if artists_response.status_code != 200:
+            continue
+        # goes through the artists
+        for artist in artists_response.json().get('artists', []):
+            if not artist:
+                continue
+            # gets the id
+            artist_id = artist.get('id')
+            # gets all the songs by this artists within liked songs
+            for song_id in artist_id_map.get(artist_id, []):
+                # iterates through map_genres and returns something like ['Hip-Hop']
+                for genre in map_genres(artist.get('genres', [])):
+                    # creates or finds the genre within the database
+                    genre_id = db.get_or_create_genre(genre, 'genre')
+                    # links the song id the the genre
+                    db.add_song_genre(song_id, genre_id)
+
+    return jsonify({'status': 'done', 'tagged': len(songs)})
