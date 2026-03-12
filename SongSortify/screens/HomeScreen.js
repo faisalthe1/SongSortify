@@ -12,12 +12,17 @@ export default function HomeScreen({ navigation }) {
 
   useEffect(() => { // useEffect runs when the screen loads
     async function fetchSpotifyData() {
+
       try {
-        const token = await getAccessToken();
+        const token = await getAccessToken(); // gets token
         console.log('Token:', token);
 
+        // /v1/me means your profile
+        // v1/me/trakcs means it gets your liked songs
+        
+        // get username
         const profileRes = await fetch('https://api.spotify.com/v1/me', {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` } // Bearer is a authorization header, meaning it gives permission to access the data
         });
         console.log('Profile status:', profileRes.status);
         if (profileRes.status !== 200) return;
@@ -30,7 +35,7 @@ export default function HomeScreen({ navigation }) {
         console.log('Liked status:', likedRes.status);
         if (likedRes.status !== 200) return;
         const liked = await likedRes.json();
-        setLikedSongs(liked.total);
+        setLikedSongs(liked?.total ?? 0); // sets likedSongs variable with liked
       } catch (err) {
         console.log('Error:', err.message);
       }
@@ -56,7 +61,7 @@ export default function HomeScreen({ navigation }) {
             {/* Liked Songs */}
             <View style={styles.likedBubble}>
                 <View style={styles.greenDot} />
-                <Text style={styles.likedText}>{likedSongs.toLocaleString()} Liked Songs</Text>
+                <Text style={styles.likedText}>{(likedSongs ?? 0).toLocaleString()} Liked Songs</Text>
             </View>
 
             {/* Mixes */}

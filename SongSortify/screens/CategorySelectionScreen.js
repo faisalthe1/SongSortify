@@ -210,6 +210,12 @@ export default function CategorySelection({ navigation }) {
                 <View style={[styles.generateButton, selectedOptions.length === 0 && styles.generateDisabled]}>
                         <TouchableOpacity style={[styles.genButton, selectedOptions.length === 0 && styles.generateDisabled]}
                             disabled={selectedOptions.length === 0}
+                            onPress={() =>
+                                navigation.navigate('Results', {
+                                    category: selected,
+                                    filters: selectedOptions,
+                            })
+                        }
                         >
                             <FontAwesome6 name="wand-magic-sparkles" size={21} color="#000000" style={{ marginRight: 6}}/>
                             <Text style={styles.generateText}>Generate Combined Mix</Text>
