@@ -33,6 +33,7 @@ export default function CategorySelection({ navigation }) {
                     headers: { Authorization:   `Bearer ${token}` }
                 });
                 const data = await response.json();
+                console.log('First artist:', JSON.stringify(data.artists[0]));
                 setArtists(data.artists);
             } catch (err) {
                 console.log('Error fetching artists:', err.message);
@@ -188,7 +189,9 @@ export default function CategorySelection({ navigation }) {
                                     <Image source={{ uri: artist.image }} style={[styles.artistCard, selectedOptions.includes(artist.name) &&
                                         styles.selectedArtist]} />
                                 ) : (
-                                    <View style={[styles.artistCard, selectedOptions.includes(artist.name) && styles.selectedArtist]} />
+                                    <View style={[styles.artistCard, styles.artistPlaceholder, selectedOptions.includes(artist.name) && styles.selectedArtist]}>
+                                        <MaterialIcons name='music-note' size={28} color="#939191" />
+                                    </View>
                                 )}
                                 <Text style={[styles.artistText, selectedOptions.includes(artist.name) && styles.selectedArtistText]}>{artist.name}</Text>
                             </TouchableOpacity>
