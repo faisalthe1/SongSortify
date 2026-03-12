@@ -260,8 +260,16 @@ def sort_preview():
 
     payload = request.get_json(silent=True) or {}
     selected_options = payload.get('selected_options', {})
-    selected_years = set(selected_options.get('Year', []))
+    selected_year_values = selected_options.get('Year', [])
+    selected_years = set(selected_year_values)
     selected_artists = set(selected_options.get('Artist', []))
+
+    # Allow both decade filters (e.g. "2010s") and exact year filters (e.g. "2016")
+    selected_exact_years = set()
+    for value in selected_year_values:
+        value_text = str(value).strip()
+        if value_text.isdigit():
+            selected_exact_years.add(int(value_text))
 
     headers = {'Authorization': f'Bearer {token}'}
     me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
@@ -291,19 +299,25 @@ def sort_preview():
         year = song[6]
         decade = _year_bucket(year)
 
-        year_match = not selected_years or decade in selected_years
+        year_match = (
+            not selected_year_values
+            or decade in selected_years
+            or (year is not None and year in selected_exact_years)
+        )
         artist_match = not selected_artists or artist in selected_artists
         if not (year_match and artist_match):
             continue
 
         matched_count += 1
-        bucket_key = f'{decade} - {artist}'
+        year_label = str(year) if year is not None and year in selected_exact_years else decade
+        bucket_key = f'{year_label} - {artist}'
         grouped.setdefault(bucket_key, []).append({
             'spotify_track_id': song_id,
             'title': title,
             'artist': artist,
             'year': year,
-            'decade': decade
+            'decade': decade,
+            'year_label': year_label
         })
 
     return jsonify({
@@ -313,4 +327,55 @@ def sort_preview():
         'matched_songs': matched_count,
         'group_count': len(grouped),
         'groups': grouped
+    })
+
+
+@spotify_bp.route('/spotify/songs/by-year')
+def songs_by_year():
+    """
+    Return synced liked songs for one exact release year.
+    Example: /spotify/songs/by-year?year=2016
+    """
+    token = _extract_token()
+    if not token:
+        return jsonify({'error': 'Missing Authorization header'}), 401
+
+    year_param = request.args.get('year', '').strip()
+    if not year_param.isdigit():
+        return jsonify({'error': 'Query param "year" must be a valid number'}), 400
+    year = int(year_param)
+
+    headers = {'Authorization': f'Bearer {token}'}
+    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
+    if me_response.status_code != 200:
+        return jsonify(me_response.json()), me_response.status_code
+
+    spotify_id = me_response.json().get('id')
+    user = db.get_user_by_spotify_id(spotify_id)
+    if user is None:
+        return jsonify({
+            'error': 'User not synced yet',
+            'hint': 'Call /spotify/liked-songs first to sync songs'
+        }), 400
+
+    user_id = user[0]
+    songs = db.get_liked_songs_by_year(user_id, year)
+
+    songs_payload = []
+    for song in songs:
+        songs_payload.append({
+            'spotify_track_id': song[2],
+            'title': song[3],
+            'artist': song[4],
+            'album': song[5],
+            'year': song[6],
+            'duration_ms': song[7]
+        })
+
+    return jsonify({
+        'status': 'ok',
+        'user_id': user_id,
+        'year': year,
+        'count': len(songs_payload),
+        'songs': songs_payload
     })

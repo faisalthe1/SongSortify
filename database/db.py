@@ -67,17 +67,30 @@ def get_tokens(user_id):
 
 # Liked Songs
 
-def add_liked_song(user_id, spotify_track_id, title, artist):
+def add_liked_song(user_id, spotify_track_id, title, artist, album=None, year=None, duration_ms=None):
     with get_connection() as conn:
         conn.execute(
-            'INSERT INTO liked_songs (user_id, spotify_track_id, title, artist) VALUES (?, ?, ?, ?)',
-            (user_id, spotify_track_id, title, artist)
+            '''
+            INSERT INTO liked_songs
+            (user_id, spotify_track_id, title, artist, album, year, duration_ms)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''',
+            (user_id, spotify_track_id, title, artist, album, year, duration_ms)
         )
 
 
 def get_liked_songs(user_id):
     with get_connection() as conn:
         rows = conn.execute('SELECT * FROM liked_songs WHERE user_id = ?', (user_id,)).fetchall()
+    return rows
+
+
+def get_liked_songs_by_year(user_id, year):
+    with get_connection() as conn:
+        rows = conn.execute(
+            'SELECT * FROM liked_songs WHERE user_id = ? AND year = ?',
+            (user_id, year)
+        ).fetchall()
     return rows
 
 
