@@ -98,11 +98,13 @@ def get_liked_songs():
             headers=headers,
             params={'ids': ','.join(batch)}
         )
+        print(f'artist batch status: {ar.status_code}')
         if ar.status_code == 200:
             # loop runs through each artist
             for a in ar.json().get('artists', []):
                 if a and a.get('images'):
                     artist_image_map[a['id']] = a['images'][0]['url']
+    print(f'images fetched: {len(artist_image_map)}')
 
     # stores all the songs into the database
     db.delete_user_liked_songs(user_id)
