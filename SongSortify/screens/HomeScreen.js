@@ -4,11 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useState, useEffect } from 'react';
 import { getAccessToken } from '../services/SpotifyAuth';
-
 export default function HomeScreen({ navigation }) {
 
   const [username, setUsername] = useState('');
   const [likedSongs, setLikedSongs] = useState(0);
+
 
   useEffect(() => { // useEffect runs when the screen loads
     async function fetchSpotifyData() {
