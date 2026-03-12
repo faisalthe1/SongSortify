@@ -114,11 +114,20 @@ def add_song_genre(song_id, genre_id): # song_id is the id of the song from like
         )
 
 # gets artists that are saved in liked songs
-def get_user_artists(user_id):
+def get_user_artists(user_id, min_count=5):
     with get_connection() as conn:
         rows = conn.execute(
-            'SELECT DISTINCT artist FROM liked_songs WHERE user_id = ? ORDER BY artist',
-            (user_id,)
+            # (COUNT(*) as count) counts how many songs each artist has
+            # (GROUP BY artist)groups all songs by artist name
+            # (HAVING count >= ?) filters artists with fewer than 5 songs
+            # (ORDER BY count DESC) shows artists with most songs first
+            '''SELECT artist, COUNT(*) as count
+               FROM liked_songs
+               WHERE user_id = ?
+               GROUP BY artist
+               HAVING count >= ?
+               ORDER BY count DESC''',
+            (user_id, min_count)
         ).fetchall()
         # each tuple has one item, which is the artist
     return [row[0] for row in rows]
