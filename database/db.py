@@ -85,15 +85,6 @@ def get_liked_songs(user_id):
     return rows
 
 
-def get_liked_songs_by_year(user_id, year):
-    with get_connection() as conn:
-        rows = conn.execute(
-            'SELECT * FROM liked_songs WHERE user_id = ? AND year = ?',
-            (user_id, year)
-        ).fetchall()
-    return rows
-
-
 def delete_user_liked_songs(user_id):
     """Clear liked songs for a user (used before re-sync from Spotify)."""
     with get_connection() as conn:
