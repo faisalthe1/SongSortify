@@ -79,6 +79,28 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.noPlaylistText}>No playlist yet.</Text>
               <Text style={styles.createFirstMixText}>Create your first vibe mix!</Text>
             </View>
+
+            <TouchableOpacity
+              onPress={async () => {
+                try {
+                  const token = await getAccessToken();
+                  console.log('syncing started')
+                  await fetch('http://10.13.229.136:5001/spotify/liked-songs', {
+                    headers: { Authorization: `Bearer ${token}` }
+                  });
+                  const tagRes = await fetch('http://10.13.229.136:5001/spotify/tag-songs', {
+                    headers: { Authorization: `Bearer ${token}` }
+                  });
+                  const data = await tagRes.json();
+                  console.log('Sync completed', data);
+                } catch (err) {
+                  console.log('syncing error:', err.message);
+                }
+              }}
+              style={{ backgroundColor: '#1DB894'}}
+            >
+              <Text>Sync songs</Text>
+            </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
     );
