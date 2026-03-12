@@ -70,42 +70,6 @@ def get_liked_songs():
         url = data.get('next') # returns URL to the next page
         params = {} # clears the params
 
-    # collects unique artist ID from tracks
-    artist_song_count = {}
-    # loops through liked songs
-    for item in all_items:
-        track = item.get('track')
-        if not track:
-            continue
-        # gets id
-        artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
-        if artist_id:
-            # appends the song onto a dictionary, which gives unique id to songs
-            # {drake: 'God's Plan', 'Passionfruit'}
-            artist_song_count[artist_id] = artist_song_count.get(artist_id, 0) + 1
-
-    # only fetch images for artists with 5+ songs (reduces API calls)
-    eligible_artist_ids = [aid for aid, count in artist_song_count.items() if count >= 5]
-
-    # batches the artist images 50 at a time
-    # empty image map that takes an artist id and assigns it to their image url
-    artist_image_map = {}
-    # as listed, spotify only allows 50 artist ids per request
-    for i in range(0, len(eligible_artist_ids), 50):
-        batch = eligible_artist_ids[i:i+50]
-        ar = requests.get(
-            'https://api.spotify.com/v1/artists',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        print(f'artist batch status: {ar.status_code}')
-        if ar.status_code == 200:
-            # loop runs through each artist
-            for a in ar.json().get('artists', []):
-                if a and a.get('images'):
-                    artist_image_map[a['id']] = a['images'][0]['url']
-    print(f'images fetched: {len(artist_image_map)}')
-
     # stores all the songs into the database
     db.delete_user_liked_songs(user_id)
     for item in all_items:
@@ -114,15 +78,13 @@ def get_liked_songs():
             track_id = track.get('id')
             title = track.get('name', '')
             artist = track.get('artists', [{}])[0].get('name', '') if track.get('artists') else ''
-            artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
-            artist_image = artist_image_map.get(artist_id)
             album_data = track.get('album') or {}
             album_name = album_data.get('name')
             release_date = album_data.get('release_date', '')
             year = int(str(release_date)[:4]) if str(release_date)[:4].isdigit() else None
             duration_ms = track.get('duration_ms')
             if track_id:
-                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms, artist_id, artist_image)
+                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms)
     return jsonify({'items': all_items, 'total': len(all_items)})
 
 # maps the songs to the vibe
@@ -198,30 +160,30 @@ def tag_songs():
 
     # from spotify api documentation: endpoints only accept 100 songs at a time
     # for loop splits the list into different lists essentially, with 100 songs
-    # # EX: 0-99, 100-199, etc.
-    # for i in range(0, len(track_ids), 100):
-    #     batch = track_ids[i:i+100] # grabs the current list of 100 songs
+    # EX: 0-99, 100-199, etc.
+    for i in range(0, len(track_ids), 100):
+        batch = track_ids[i:i+100] # grabs the current list of 100 songs
 
-    #     # returns the audio features function (bpm, instrumentalness, etc.)
-    #     af_response = requests.get(
-    #         'https://api.spotify.com/v1/audio-features',
-    #         headers=headers,
-    #         params={'ids': ','.join(batch)}
-    #     )
-    #     if af_response.status_code != 200:
-    #         continue
-    #     # turns into json and adds the audio features based on the song
-    #     # 'id': 'track1', 'energy': 0.8, 'valence': 0.3, ...
-    #     for af in af_response.json().get('audio_features', []): # loops through each song audio
-    #         # sometimes theres no audio features, will fix later
-    #         if not af:
-    #             continue
-    #         song_id = track_map.get(af['id']) # gets song from dictionary
-    #         if not song_id:
-    #             continue
-    #         for vibe in map_vibes(af):
-    #             genre_id = db.get_or_create_genre(vibe, 'vibe')
-    #             db.add_song_genre(song_id, genre_id) # links song to the vibe
+        # returns the audio features function (bpm, instrumentalness, etc.)
+        af_response = requests.get(
+            'https://api.spotify.com/v1/audio-features',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if af_response.status_code != 200:
+            continue
+        # turns into json and adds the audio features based on the song
+        # 'id': 'track1', 'energy': 0.8, 'valence': 0.3, ...
+        for af in af_response.json().get('audio_features', []): # loops through each song audio
+            # sometimes theres no audio features, will fix later
+            if not af:
+                continue
+            song_id = track_map.get(af['id']) # gets song from dictionary
+            if not song_id:
+                continue
+            for vibe in map_vibes(af):
+                genre_id = db.get_or_create_genre(vibe, 'vibe')
+                db.add_song_genre(song_id, genre_id) # links song to the vibe
 
     # dictionary for artists to song ids
     # useful b/c artists have multiple songs
@@ -302,7 +264,7 @@ def sort_preview():
     selected_years = set(selected_year_values)
     selected_artists = set(selected_options.get('Artist', []))
 
-    # Allow both decade filters (e.g. "2010s") and exact year filters (e.g. "2016")
+    # alllow both decades and specific years 
     selected_exact_years = set()
     for value in selected_year_values:
         value_text = str(value).strip()
@@ -334,7 +296,8 @@ def sort_preview():
         song_id = song[2]
         title = song[3]
         artist = song[4] or 'Unknown Artist'
-        year = song[6]
+        # Works for both schemas (year is third-from-last column).
+        year = song[-3]
         decade = _year_bucket(year)
 
         year_match = (
@@ -366,26 +329,3 @@ def sort_preview():
         'group_count': len(grouped),
         'groups': grouped
     })
-
-# endpoint for displaying artists
-@spotify_bp.route('/spotify/artists')
-def get_artists():
-    token = _extract_token()
-    if not token:
-        return jsonify({'error': 'Missing Authorization header'}), 401
-    
-    headers = {'Authorization': f'Bearer {token}'}
-    # gets current spotify user
-    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
-    if me_response.status_code != 200:
-        return jsonify({'error': 'Spotify auth error', 'status': me_response.status_code}), me_response.status_code
-    
-    # gets id
-    spotify_id = me_response.json().get('id')
-    # looks up the user in db
-    user = db.get_user_by_spotify_id(spotify_id)
-    if not user:
-        return jsonify({'error': 'User not found'}), 404
-    # db user id
-    artists = db.get_user_artists(user[0])
-    return jsonify({'artists': artists})

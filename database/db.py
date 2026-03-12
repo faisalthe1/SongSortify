@@ -20,6 +20,13 @@ def init_db():
         with open(SCHEMA, 'r', encoding='utf-8') as schema_file:
             conn.executescript(schema_file.read())
 
+        # Lightweight migration for existing DBs (SQLite has no ADD COLUMN IF NOT EXISTS).
+        cols = {row[1] for row in conn.execute('PRAGMA table_info(liked_songs)').fetchall()}
+        if 'artist_id' not in cols:
+            conn.execute('ALTER TABLE liked_songs ADD COLUMN artist_id TEXT')
+        if 'artist_image' not in cols:
+            conn.execute('ALTER TABLE liked_songs ADD COLUMN artist_image TEXT')
+
 
 # Users
 
@@ -67,11 +74,24 @@ def get_tokens(user_id):
 
 # Liked Songs
 
-def add_liked_song(user_id, spotify_track_id, title, artist, album=None, year=None, duration_ms=None, artist_id=None, 
-                   artist_image=None):
+def add_liked_song(
+    user_id,
+    spotify_track_id,
+    title,
+    artist,
+    album=None,
+    year=None,
+    duration_ms=None,
+    artist_id=None,
+    artist_image=None,
+):
     with get_connection() as conn:
         conn.execute(
-            'INSERT INTO liked_songs (user_id, spotify_track_id, title, artist, artist_id, artist_image, album, year, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            '''
+            INSERT INTO liked_songs
+            (user_id, spotify_track_id, title, artist, artist_id, artist_image, album, year, duration_ms)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''',
             (user_id, spotify_track_id, title, artist, artist_id, artist_image, album, year, duration_ms)
         )
 
@@ -114,23 +134,89 @@ def add_song_genre(song_id, genre_id): # song_id is the id of the song from like
             (song_id, genre_id)
         )
 
-# gets artists that are saved in liked songs
+
 def get_user_artists(user_id, min_count=5):
     with get_connection() as conn:
         rows = conn.execute(
-            # MAX(artist_image) grabs image URL
-            # (COUNT(*) as count) counts how many songs each artist has
-            # (GROUP BY artist)groups all songs by artist name
-            # (HAVING count >= ?) filters artists with fewer than 5 songs
-            # (ORDER BY count DESC) shows artists with most songs first
-            '''SELECT artist, MAX(artist_image) as artist_image, COUNT(*) as count
-               FROM liked_songs
-               WHERE user_id = ?
-               GROUP BY artist
-               HAVING count >= ?
-               ORDER BY count DESC''',
+            '''
+            SELECT artist, MAX(artist_image) as artist_image, COUNT(*) as count
+            FROM liked_songs
+            WHERE user_id = ?
+            GROUP BY artist
+            HAVING count >= ?
+            ORDER BY count DESC
+            ''',
             (user_id, min_count)
         ).fetchall()
-        # each tuple has one item, which is the artist
-        # now returns a list
     return [{'name': row[0], 'image': row[1]} for row in rows]
+
+
+# Playlists
+
+def create_playlist(user_id, spotify_playlist_id, name, category):
+    with get_connection() as conn:
+        conn.execute(
+            '''
+            INSERT INTO playlists (user_id, spotify_playlist_id, name, category)
+            VALUES (?, ?, ?, ?)
+            ''',
+            (user_id, spotify_playlist_id, name, category)
+        )
+        playlist_id = conn.execute('SELECT last_insert_rowid()').fetchone()[0]
+    return playlist_id
+
+
+def add_playlist_song(playlist_id, song_id):
+    with get_connection() as conn:
+        conn.execute(
+            'INSERT OR IGNORE INTO playlist_songs (playlist_id, song_id) VALUES (?, ?)',
+            (playlist_id, song_id)
+        )
+
+
+def get_playlists(user_id):
+    with get_connection() as conn:
+        rows = conn.execute(
+            'SELECT * FROM playlists WHERE user_id = ? ORDER BY created_at DESC',
+            (user_id,)
+        ).fetchall()
+    return rows
+
+
+def get_playlist_songs(playlist_id):
+    with get_connection() as conn:
+        rows = conn.execute(
+            '''
+            SELECT liked_songs.*
+            FROM playlist_songs
+            JOIN liked_songs ON liked_songs.id = playlist_songs.song_id
+            WHERE playlist_songs.playlist_id = ?
+            ORDER BY liked_songs.added_at DESC
+            ''',
+            (playlist_id,)
+        ).fetchall()
+    return rows
+
+
+# Runs (run history / recent activity)
+
+def create_run(user_id, selected_options, matched_songs, group_count):
+    with get_connection() as conn:
+        conn.execute(
+            '''
+            INSERT INTO runs (user_id, selected_options, matched_songs, group_count)
+            VALUES (?, ?, ?, ?)
+            ''',
+            (user_id, selected_options, matched_songs, group_count)
+        )
+        run_id = conn.execute('SELECT last_insert_rowid()').fetchone()[0]
+    return run_id
+
+
+def get_latest_run(user_id):
+    with get_connection() as conn:
+        row = conn.execute(
+            'SELECT * FROM runs WHERE user_id = ? ORDER BY created_at DESC LIMIT 1',
+            (user_id,)
+        ).fetchone()
+    return row
