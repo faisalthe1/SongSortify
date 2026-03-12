@@ -462,5 +462,10 @@ const styles = StyleSheet.create({
         paddingTop: 80,
         paddingHorizontal: '5%',
         paddingBottom: 20,
-    }
+    },
+    artistPlaceholder: {
+        backgroundColor: '#161515',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 });
