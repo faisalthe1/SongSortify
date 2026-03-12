@@ -12,24 +12,28 @@ export default function HomeScreen({ navigation }) {
 
   useEffect(() => { // useEffect runs when the screen loads
     async function fetchSpotifyData() {
-      const token = await getAccessToken(); // gets token
+      try {
+        const token = await getAccessToken();
+        console.log('Token:', token);
 
-      // /v1/me means your profile
-      // v1/me/trakcs means it gets your liked songs
+        const profileRes = await fetch('https://api.spotify.com/v1/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        console.log('Profile status:', profileRes.status);
+        if (profileRes.status !== 200) return;
+        const profile = await profileRes.json();
+        setUsername(profile.display_name);
 
-      // gets username
-      const profileRes = await fetch('https://api.spotify.com/v1/me', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const profile = await profileRes.json();
-      setUsername(profile.display_name); // sets username variable with profile
-
-      // gets liked songs count
-      const likedRes = await fetch('https://api.spotify.com/v1/me/tracks?limit=1', {
-        headers: { Authorization: `Bearer ${token}` } // Bearer is a authorization header, meaning it gives permission to access the data
-      });
-      const liked = await likedRes.json();
-      setLikedSongs(liked.total); // sets likedSongs variable with liked
+        const likedRes = await fetch('https://api.spotify.com/v1/me/tracks?limit=1', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        console.log('Liked status:', likedRes.status);
+        if (likedRes.status !== 200) return;
+        const liked = await likedRes.json();
+        setLikedSongs(liked.total);
+      } catch (err) {
+        console.log('Error:', err.message);
+      }
     }
 
     fetchSpotifyData();
@@ -75,6 +79,28 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.noPlaylistText}>No playlist yet.</Text>
               <Text style={styles.createFirstMixText}>Create your first vibe mix!</Text>
             </View>
+
+            <TouchableOpacity
+              onPress={async () => {
+                try {
+                  const token = await getAccessToken();
+                  console.log('syncing started')
+                  await fetch('http://10.13.229.136:5001/spotify/liked-songs', {
+                    headers: { Authorization: `Bearer ${token}` }
+                  });
+                  const tagRes = await fetch('http://10.13.229.136:5001/spotify/tag-songs', {
+                    headers: { Authorization: `Bearer ${token}` }
+                  });
+                  const data = await tagRes.json();
+                  console.log('Sync completed', data);
+                } catch (err) {
+                  console.log('syncing error:', err.message);
+                }
+              }}
+              style={{ backgroundColor: '#1DB894'}}
+            >
+              <Text>Sync songs</Text>
+            </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
     );

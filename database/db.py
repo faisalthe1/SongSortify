@@ -67,15 +67,12 @@ def get_tokens(user_id):
 
 # Liked Songs
 
-def add_liked_song(user_id, spotify_track_id, title, artist, album=None, year=None, duration_ms=None):
+def add_liked_song(user_id, spotify_track_id, title, artist, album=None, year=None, duration_ms=None, artist_id=None, 
+                   artist_image=None):
     with get_connection() as conn:
         conn.execute(
-            '''
-            INSERT INTO liked_songs
-            (user_id, spotify_track_id, title, artist, album, year, duration_ms)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''',
-            (user_id, spotify_track_id, title, artist, album, year, duration_ms)
+            'INSERT INTO liked_songs (user_id, spotify_track_id, title, artist, artist_id, artist_image, album, year, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            (user_id, spotify_track_id, title, artist, artist_id, artist_image, album, year, duration_ms)
         )
 
 
@@ -116,3 +113,24 @@ def add_song_genre(song_id, genre_id): # song_id is the id of the song from like
             'INSERT OR IGNORE INTO song_genres (song_id, genre_id) VALUES (?, ?)',
             (song_id, genre_id)
         )
+
+# gets artists that are saved in liked songs
+def get_user_artists(user_id, min_count=5):
+    with get_connection() as conn:
+        rows = conn.execute(
+            # MAX(artist_image) grabs image URL
+            # (COUNT(*) as count) counts how many songs each artist has
+            # (GROUP BY artist)groups all songs by artist name
+            # (HAVING count >= ?) filters artists with fewer than 5 songs
+            # (ORDER BY count DESC) shows artists with most songs first
+            '''SELECT artist, MAX(artist_image) as artist_image, COUNT(*) as count
+               FROM liked_songs
+               WHERE user_id = ?
+               GROUP BY artist
+               HAVING count >= ?
+               ORDER BY count DESC''',
+            (user_id, min_count)
+        ).fetchall()
+        # each tuple has one item, which is the artist
+        # now returns a list
+    return [{'name': row[0], 'image': row[1]} for row in rows]
