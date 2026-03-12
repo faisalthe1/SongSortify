@@ -112,3 +112,13 @@ def add_song_genre(song_id, genre_id): # song_id is the id of the song from like
             'INSERT OR IGNORE INTO song_genres (song_id, genre_id) VALUES (?, ?)',
             (song_id, genre_id)
         )
+
+# gets artists that are saved in liked songs
+def get_user_artists(user_id):
+    with get_connection() as conn:
+        rows = conn.execute(
+            'SELECT DISTINCT artist FROM liked_songs WHERE user_id = ? ORDER BY artist',
+            (user_id,)
+        ).fetchall()
+        # each tuple has one item, which is the artist
+    return [row[0] for row in rows]
