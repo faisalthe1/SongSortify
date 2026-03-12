@@ -29,7 +29,7 @@ export default function HomeScreen({ navigation }) {
         headers: { Authorization: `Bearer ${token}` } // Bearer is a authorization header, meaning it gives permission to access the data
       });
       const liked = await likedRes.json();
-      setLikedSongs(liked.total); // sets likedSongs variable with liked
+      setLikedSongs(liked?.total ?? 0); // sets likedSongs variable with liked
     }
 
     fetchSpotifyData();
@@ -52,7 +52,7 @@ export default function HomeScreen({ navigation }) {
             {/* Liked Songs */}
             <View style={styles.likedBubble}>
                 <View style={styles.greenDot} />
-                <Text style={styles.likedText}>{likedSongs.toLocaleString()} Liked Songs</Text>
+                <Text style={styles.likedText}>{(likedSongs ?? 0).toLocaleString()} Liked Songs</Text>
             </View>
 
             {/* Mixes */}

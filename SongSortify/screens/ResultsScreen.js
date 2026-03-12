@@ -1,14 +1,86 @@
-import React from 'react';
-import { Alert, StyleSheet, Text, View, ScrollView, TouchableOpacity, FlatList } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, StyleSheet, Text, View, ScrollView, TouchableOpacity, FlatList, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { Header } from '../components/Header';
 import { SettingItem } from '../components/Cards';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { clearTokens } from '../services/SpotifyAuth';
 import { colors, typography } from '../themes/tokens';
 
-export default function ResultsScreen ({ songs = [] }) {
-     
+
+const songs = [
+    {
+        id: '1',
+        title: 'Midnight City',
+        artist: 'M83',
+        duration: '4:03',
+        image: null
+    },
+    {
+    id: '2',
+    title: 'Weightless',
+    artist: 'Marconi Union',
+    duration: '8:00',
+    image: null
+    },
+    {
+    id: '3',
+    title: 'Lose Yourself',
+    artist: 'Eminem',
+    duration: '5:26',
+    image: null
+    },
+    {
+    id: '4',
+    title: 'Blinding Lights',
+    artist: 'The Weeknd',
+    duration: '3:20',
+    image: null,
+    },
+    {
+    id: '5',
+    title: 'Mr. Brightside',
+    artist: 'The Killers',
+    duration: '3:42',
+    image: null
+    },
+
+    {
+    id: '6',
+    title: 'Sunflower',
+    artist: 'Post Malone',
+    duration: '2:38',
+    image: null,
+  }
+
+];
+
+export default function ResultsScreen ({navigation}) {
+    const [isSaving, setIsSaving] = useState(false);
+    const [isSaved, setIsSaved] = useState(false);
+
+    const handleSaveToSpotify = () => {
+        if (isSaved || isSaving) {
+            return;
+        }
+
+        setIsSaving(true);
+
+        setTimeout(() => {
+            setIsSaving(false);
+            setIsSaved(true);
+            Alert.alert('Success', 'Playlist saved to your Spotify library!',
+            [
+                {
+                    text: 'Ok',
+                    onPress: () => navigation.navigate('Home')
+                }
+            ]
+            );
+        }, 1200);
+    };
+
     const renderSong = ({ item, index }) => {
         return (
             <View style={styles.songRow}>
@@ -43,9 +115,9 @@ export default function ResultsScreen ({ songs = [] }) {
                 leftAction={
                     <TouchableOpacity
                     style={styles.iconButton}
-                    onPress={() => NavigationActivation.goBack()}
+                    onPress={() => navigation.navigate('CategorySelection')}
                     >
-                       <MaterialIcons name="arrow-back" size={24} color={colors.textPrimary} />
+                       <Ionicons name="chevron-back" size={28} color= "#FFFFFF" />
                     </TouchableOpacity>
                 }
                 rightAction={
@@ -56,7 +128,7 @@ export default function ResultsScreen ({ songs = [] }) {
                 />
                 <FlatList
                     data={songs}
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={(item) => item.id.toString()}
                     renderItem={renderSong}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={styles.content}
@@ -76,9 +148,30 @@ export default function ResultsScreen ({ songs = [] }) {
                         </View>
                     }
                     ListFooterComponent={
-                        <TouchableOpacity style={styles.saveButton}>
-                            <MaterialIcons name="check" size={20} color={colors.textSecondary} />
-                            <Text style={styles.saveButtonText}> Saved to Spotify</Text>
+                        <TouchableOpacity 
+                            style={[
+                                styles.saveButton,
+                                isSaved && styles.saveButtonSaved,
+                                isSaving && styles.saveButtonDisabled
+                            ]}
+                            onPress={handleSaveToSpotify}
+                            activeOpacity={0.85}
+                            disabled={isSaved || isSaving}
+                            >
+                            
+                            <MaterialIcons 
+                                name={isSaved ? 'check' : 'music-note'}
+                                size={20}
+                                color= '#0B0B0B'
+                            />
+                            <Text 
+                                style={[
+                                styles.saveButtonText,
+                                isSaved && styles.saveButtonSaved
+                            ]}
+                            >
+                                {isSaving ? 'Saving...' : isSaved ? 'Saved to Spotify' : 'Save to Spotify'}
+                            </Text>
                         </TouchableOpacity>
                     }
                     />
@@ -87,85 +180,110 @@ export default function ResultsScreen ({ songs = [] }) {
 }
 
 const styles = StyleSheet.create({
-    iconButton: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
+    header: {
+        height: 64,
+        paddingHorizontal: 16,
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'space-between',
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+    },
+
+    headerTitle: {
+        color: '#FFFFFF',
+        fontSize: 24,
+        fontWeight: '700',
+        letterSpacing: -0.4,
+    },
+
+    iconButton: {
+        width: 44,
+        height: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 
     content: {
         paddingHorizontal: 16,
-        paddingTop: 8,
-        paddingBottom: 32
+        paddingTop: 18,
+        paddingBottom: 36,
     },
     topSection: {
-        marginBottom: 12
+        marginBottom: 26,
     },
+
     playlistRow: {
         flexDirection: 'row',
         alignItems: 'flex-end',
-        gap: 16,
-        paddingTop: 10,
-        paddingBottom: 20
     },
 
     playlistImage: {
-        width: 124,
-        height: 124,
-        borderRadius: 14,
+        width: 118,
+        height: 118,
+        borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.03)',
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.06)',
+        borderColor: 'rgba(255, 255, 255, 0.08)',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        marginRight: 18,
     },
 
     playlistInfo: {
         flex: 1,
-        paddingBottom: 4
+        paddingTop: 10,
     },
 
     playlistTitle: {
-        color: colors.textPrimary,
-        fontSize: 22,
-        fontWeight: '000',
-        marginBottom: 6
+        color: '#FFFFFF',
+        fontSize: 28,
+        fontWeight: '700',
+        marginBottom: 4,
+        letterSpacing: -0.5,
     },
 
     playlistSubtitle: {
-        color: colors.textSecondary,
-        ...typography.body,
-        marginBottom: 8
+        color: '#A7A7A7',
+        fontSize: 17,
+        fontWeight: '500',
+        marginBottom: 6,
     },
 
     playlistMeta: {
-        color: colors.textSecondary,
-        ...typography.micro,
+        color: '#A7A7A7',
+        fontSize: 14,
+        fontWeight: '700',
+        letterSpacing: 2,
         textTransform: 'uppercase',
-        letterSpacing: 1
     },
 
     songRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 10
+        paddingVertical: 12
     },
 
     songIndex: {
         width: 26,
-        color: colors.textSecondary,
-        fontSize: 22,
-        fontWeight: '300',
-        marginRight: 10
+        color: '#8E8E93',
+        fontSize: 16,
+        fontWeight: '500',
+        textAlign: 'left',
+        marginRight: 12,
+    },
+
+    songImage: {
+        width: 56,
+        height: 56,
+        borderRadius: 8,
     },
 
     songPlaceholder: {
-        width: 54,
-        height: 54,
-        borderRadius: 10,
-        backgroundColor: 'rgba(255, 255, 255, 0.03)',
+        width: 56,
+        height: 56,
+        borderRadius: 8,
+        backgroundColor: '#1A1A1A',
         borderWidth: 1,
         borderColor: 'rgba(255, 255, 255, 0.08)',
         alignItems: 'center',
@@ -174,44 +292,59 @@ const styles = StyleSheet.create({
 
     songInfo: {
         flex: 1,
-        marginLeft: 14
+        marginLeft: 14,
+        justifyContent: 'center',
     },
 
     songTitle: {
-        color: colors.textPrimary,
-        ...typography.body,
-        fontWeight: '700',
-        marginBottom: 2
+        color: '#FFFFFF',
+        fontSize: 18,
+        fontWeight: '600',
+        marginLeft: 4,
     },
 
     songArtist: {
-        color: colors.textSecondary,
-        ...typography.body
+        color: '#A7A7A7',
+        fontSize: 16,
+        fontWeight: '400',
     },
     
      songDuration: {
-        color: colors.textSecondary,
-        ...typography.body,
-        marginLeft: 12
+        color: '#7F8490',
+        fontSize: 16,
+        fontWeight: '500',
+        marginLeft: 12,
     },
 
     saveButton: {
-        marginTop: 24,
-        height: 58,
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.087)',
-        backgroundColor: 'rgba(255, 255, 255, 0.02)',
+        marginTop: 28,
+        height: 72,
+        borderRadius: 36,
+        borderWidth: 0,
+        backgroundColor: '#1ED760',
         flexDirection: "row",
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 8
+        gap: 10,
+    },
+
+    saveButtonSaved: {
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        borderWidth: 1,
+    },
+
+    saveButtonDisabled: {
+        opacity: 0.9,
     },
 
     saveButtonText: {
-        color: colors.textSecondary,
-        ...typography.body,
-        fontWeight: '700'
-    }
+        color: '#0B0B0B',
+        fontSize: 18,
+        fontWeight: '700',
+    },
+
+    saveButtonTextSaved: {
+        color: '#A7A7A7',
+    },
 
 });
