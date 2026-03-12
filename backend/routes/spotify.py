@@ -70,6 +70,38 @@ def get_liked_songs():
         url = data.get('next') # returns URL to the next page
         params = {} # clears the params
 
+    # collects unique artist ID from tracks
+    artist_id_to_tracks = {}
+    # loops through liked songs
+    for item in all_items:
+        track = item.get('track')
+        if not track:
+            continue
+        # gets id
+        artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
+        if artist_id:
+            # appends the song onto a dictionary, which gives unique id to songs
+            # {drake: 'God's Plan', 'Passionfruit'}
+            artist_id_to_tracks.setdefault(artist_id, []).append(item)
+
+    # batches the artist images 50 at a time
+    # empty image map that takes a user id and assigns it to their image url
+    artist_image_map = {}
+    artist_ids = list(artist_id_to_tracks.keys())
+    # as listed, spotify only allows 50 artist ids per request
+    for i in range(0, len(artist_ids), 50):
+        batch = artist_ids[i:i+50]
+        ar = request.get(
+            'https://api.spotify.com/v1/artists',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if ar.status_code == 200:
+            # loop runs through each artist
+            for a in ar.json().get('artists', []):
+                if a and a.get('images'):
+                    artist_image_map[a['id']] = a['images'][0]['url']
+
     # stores all the songs into the database
     db.delete_user_liked_songs(user_id)
     for item in all_items:
