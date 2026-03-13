@@ -154,19 +154,7 @@ Our README contains 5 main screens. A HomeScreen, LoginScreen, OptionsScreen, Se
     Replace `your_client_id_here` in both files with the Client ID you copied
  7. In your Spotify app settings, add your device's local IP as a Redirect URI (e.g. `exp://10.13.230.36:8081`). You can find this IP in the terminal when you run `npx expo start`
 
- ### Last.fm API Setup
- 1. Go to [last.fm/api](https://www.last.fm/api) and log in or create an account
- 2. Click **Get an API account** and fill in the following:
-    - **Application name:** Song Sortify
-    - **Application description:** anything
-    - **Callback URL:** `http://localhost:8081`
- 3. Submit the form and copy your **API Key**
- 4. Inside the `backend` folder, add the following to your `.env` file:
-    ```
-    LASTFM_API_KEY=your_api_key_here
-    ```
-    Replace `your_api_key_here` with the API Key you copied
-
+ 
  ### Installing Frontend Dependencies
  1. Navigate into the app folder:
     ```bash
