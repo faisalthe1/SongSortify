@@ -97,7 +97,17 @@ We changed the sort track to show that the sorting strategy is passed in. We als
 
 ![UML Diagram](assets/README-images//finaldiagram.drawio.png) 
 
-Our README contains 5 main screens. A HomeScreen, LoginScreen, OptionsScreen, SettingScreens, and a ResultsScreen for the frontend of this project. These screens represent the layer of the frontend from a logical standpoint and handles the Authentication login.
+The SongSortify UML diagram takes the user through the frontend and backend of this SongSortify project. The diagram uses SOLID design principles by seperating responsibilities across different components. 
+
+In the frontend, each screen is responsible for specific user interface functionality while helper modules like SpotifyAuth and BackendConfig manage authentication and backend, demonstrating the usage of the Single Responsibility Principle. In the backend, responsibilities are divided between SpotifyController, SpotifyService and DatabaseService
+
+The Open/Closed Principle is supported because the system can be extended with new sorting logic without modifying the existing structure. The service-based design allows additional functionality to be added while keeping the current components unchanged which satsifies the Open/Closed principle
+
+The Liskov Substitution Principle (LSP) is supported through abstraction of how the functions are being used, where backend services could be replaced with alternative implementations that provide the same functionality without affecting other parts of the system.
+
+The Interface Segregation Principle is shown in this diagram because each component only depends on the functions it uses. For example, different frontend screens interact only with the specific backend endpoints they require.
+
+The Dependency Inversion Principle is demonstrated through the frontend. High-level modules such as frontend screens and controllers depend on service layers instead of having to interact with low-level systems like the database or the Spotify Web API. The Database and Spotify Web API inherit from the SpotifyController instead of coming into contact with low-level systems which allows our functionality to improve its maintanability. 
 
 
  > * Perform a new sprint plan like you did in Phase II.
