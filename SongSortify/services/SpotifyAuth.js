@@ -35,6 +35,7 @@ export function useSpotifyAuth() {
             scopes: SCOPES,
             usePKCE: true,
             redirectUri,
+            extraParams: { show_dialog: 'true' },
         },
         discovery
     );
