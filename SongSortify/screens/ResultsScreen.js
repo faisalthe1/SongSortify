@@ -54,28 +54,36 @@ export default function ResultsScreen ({navigation, route}) {
         try {
             const token = await getAccessToken();
             const track_ids = songList
-                //  loops thru every song and pulls out the track id
                 .map(s => s.spotify_track_id)
-                // removes null id values
                 .filter(Boolean);
-            // sends post request to backend to create 
+
+            // step 1: create the playlist via backend
             const response = await fetch(`${getBackendUrl()}/spotify/save-playlist`, {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ name: 'My SongSortify Mix', track_ids }),
+                body: JSON.stringify({ name: `${filters.join(', ')} Mix`, track_ids }),
             });
-            
-            // reads json tests
             const data = await response.json();
             if (!response.ok) {
                 throw new Error(data.error || 'Failed to save playlist');
             }
 
+            // step 2: add tracks directly from frontend to Spotify
+            const uris = track_ids.map(id => `spotify:track:${id}`);
+            await fetch(`https://api.spotify.com/v1/playlists/${data.playlist}/tracks`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ uris }),
+            });
+
             setIsSaved(true);
-            Alert.alert('Success', 'Playlist saved to your Spotify library', [
+            Alert.alert('Success', 'Playlist saved to your Spotify!', [
                 { text: 'Ok', onPress: () => navigation.navigate('Home') }
             ]);
         } catch (err) {
