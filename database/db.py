@@ -134,3 +134,4 @@ def get_user_artists(user_id, min_count=5):
         # each tuple has one item, which is the artist
         # now returns a list
     return [{'name': row[0], 'image': row[1]} for row in rows]
+        
