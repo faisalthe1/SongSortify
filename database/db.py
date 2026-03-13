@@ -220,3 +220,24 @@ def get_latest_run(user_id):
             (user_id,)
         ).fetchone()
     return row
+
+def get_songs_by_genre_filters(user_id, genre_names, genre_type):
+    placeholders = ','.join('?' * len(genre_names))
+    with get_connection() as conn:
+        rows = conn.execute(
+            # gets all columns from liked_songs
+            # connects liked_songs to song_genres table
+            # only genre tag
+            f'''
+            SELECT DISTINCT ls.*
+            FROM liked_songs ls
+            JOIN song_genres sg ON sg.song_id = ls.id
+            JOIN genres g ON g.id = sg.genre_id
+            WHERE ls.user_id = ?
+            AND g.type = ?
+            AND g.name IN ({placeholders})
+            ORDER BY ls.added_at DESC
+            ''',
+            (user_id, genre_type, *genre_names)
+        ).fetchall()
+    return rows
