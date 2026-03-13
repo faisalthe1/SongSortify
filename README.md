@@ -109,29 +109,28 @@ The Interface Segregation Principle is shown in this diagram because each compon
 
 The Dependency Inversion Principle is demonstrated through the frontend. High-level modules such as frontend screens and controllers depend on service layers instead of having to interact with low-level systems like the database or the Spotify Web API. The Database and Spotify Web API inherit from the SpotifyController instead of coming into contact with low-level systems which allows our functionality to improve its maintanability. 
 
-
- > * Perform a new sprint plan like you did in Phase II.
- > * Make sure that your README file (and Project board) are up-to-date reflecting the current status of your project and the most recent class diagram. Previous versions of the README file should still be visible through your commit history.
->  * Each team member should also submit the Peer Evaluation Form on Canvas for phase III. In this form, you need to fill in the names of all team members, the percentage of work contributed by each member for phase III, and a description of their contributions. Remember that each team member should submit the form individually.
- 
-> During the meeting with your reader you will discuss: 
- > * How effective your last sprint was (each member should talk about what they did)
- > * Any tasks that did not get completed last sprint, and how you took them into consideration for this sprint
- > * Any bugs you've identified and created issues for during the sprint. Do you plan on fixing them in the next sprint or are they lower priority?
- > * What tasks you are planning for this next sprint.
-
- 
- > ## Final deliverable
- > All group members will give a demo to the reader during lab time. ou should schedule your demo on Calendly with the same reader who took your second scrum meeting. The reader will check the demo and the project GitHub repository and ask a few questions to all the team members. 
- > Before the demo, you should do the following:
- > * Complete the sections below (i.e. Screenshots, Installation/Usage, Testing)
- > * Plan one more sprint (that you will not necessarily complete before the end of the quarter). Your In-progress and In-testing columns should be empty (you are not doing more work currently) but your TODO column should have a full sprint plan in it as you have done before. This should include any known bugs (there should be some) or new features you would like to add. These should appear as issues/cards on your Project board.
- > * Make sure your README file and Project board are up-to-date reflecting the current status of your project (e.g. any changes that you have made during the project such as changes to your class diagram). Previous versions should still be visible through your commit history.
->  * Each team member should also submit the Peer Evaluation Form on Canvas for this final phase. In this form, you need to fill in the names of all team members, the percentage of work contributed by each member for the final phase, and a description of their contributions. Remember that each team member should submit the form individually.
- 
  ## Screenshots
 
- Screenshots of the running application are shown in the [Screen Layouts](#screen-layouts) section above (Opening Page, Home Page, Playlist Category Options, and Results).
+### Opening Page
+![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
+
+### Home Page
+![Home Page](assets/README-images/ScreenLayouts/HomePage.png)
+
+### Playlist Category Options
+![Playlist Category Options](assets/README-images/ScreenLayouts/CategoryOptions.png)
+
+### Results Page
+![Results Page](assets/README-images/ScreenLayouts/Results.png)
+
+### Settings Page
+![Settings Page](assets/README-images/ScreenLayouts/Settings.png)
+
+### OAuth
+![OAuth](assets/README-images/Screenshots/OAuth.PNG)
+
+### Output Playlist
+![Output Playlist](assets/README-images/Screenshots/OutputPlaylist.PNG)
 
  ## Installation/Usage
 
