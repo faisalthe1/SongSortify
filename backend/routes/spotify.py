@@ -75,6 +75,8 @@ def get_liked_songs():
             year = int(str(release_date)[:4]) if str(release_date)[:4].isdigit() else None
             duration_ms = track.get('duration_ms')
             if track_id:
+                # includes artist id when it sends back liked songs
+                artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
                 songs_to_insert.append((track_id, title, artist, album_name, year, duration_ms))
 
     # delete old songs and insert all new ones in one transaction
