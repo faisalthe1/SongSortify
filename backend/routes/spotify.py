@@ -425,6 +425,9 @@ def save_playlist():
     # add songs in batches of 100 in playlist
     #convert track ids to spotify URI, spotify:track:abc123
     # uri is for the front end b/c it sends plain track ids
+
+    # spotify uses uri as a way to identify if its a song
+
     uris = [f'spotify:track:{tid}' for tid in track_ids]
     for i in range(0, len(uris), 100):
         batch = uris[i:i + 100]
