@@ -112,19 +112,19 @@ The Dependency Inversion Principle is demonstrated through the frontend. High-le
  ## Screenshots
 
 ### Opening Page
-![Opening Page](assets/README-images/ScreenLayouts/OpeningPage.png)
+![Opening Page](assets/README-images/Screenshots/Login.png)
 
 ### Home Page
-![Home Page](assets/README-images/ScreenLayouts/HomePage.png)
+![Home Page](assets/README-images/Screenshots/HomeScreen.png)
 
 ### Playlist Category Options
-![Playlist Category Options](assets/README-images/ScreenLayouts/CategoryOptions.png)
+![Playlist Category Options](assets/README-images/Screenshots/CategorySelectionScreen.png)
 
 ### Results Page
-![Results Page](assets/README-images/ScreenLayouts/Results.png)
+![Results Page](assets/README-images/Screenshots/ResultsScreen.png)
 
 ### Settings Page
-![Settings Page](assets/README-images/ScreenLayouts/Settings.png)
+![Settings Page](assets/README-images/Screenshots/SettingsScreen.png)
 
 ### OAuth
 ![OAuth](assets/README-images/Screenshots/OAuth.PNG)
