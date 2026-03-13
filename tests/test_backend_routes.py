@@ -27,7 +27,7 @@ def test_backend_routes_and_helpers(monkeypatch, tmp_path):  # Main test functio
     """
     Test: cover the main backend endpoints and helper functions without hitting
     real Spotify/Last.fm.
-    
+
     What this test verifies:
     - Helper functions in `routes/spotify.py` behave as expected.
     - `/spotify/liked-songs` can sync mocked liked songs into the DB.
@@ -46,6 +46,7 @@ def test_backend_routes_and_helpers(monkeypatch, tmp_path):  # Main test functio
     app = build_test_app()  # Build the test Flask app with both blueprints registered
     client = app.test_client()  # Create a test client we can use to fire fake HTTP requests against the app
 
+    # -----------------------------------------------------------------------
     # Helper function coverage: _extract_token + _year_bucket + map_genres + map_vibes
     with app.test_request_context(headers={"Authorization": "Bearer abc"}):  # Push a fake request context that carries an Authorization header
         assert spotify_mod._extract_token() == "abc"  # Verify that `_extract_token` correctly strips the "Bearer " prefix and returns the raw token
