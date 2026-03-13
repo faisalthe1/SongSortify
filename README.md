@@ -194,5 +194,15 @@ Run `python database/init_db.py` from the project root to create the SQLite data
 
  ## Testing
 
- The application was tested manually by running through the login, home, and settings flows on physical devices (iOS and Android) via Expo Go. The Spotify OAuth flow, backend API endpoints, and database operations were verified during development.
- 
+ Testing (paste into README.md)
+Unit tests
+We wrote unit tests to validate core backend/database logic and frontend services/components.
+
+Python (pytest)
+
+Tests cover database helper functions in database/db.py and backend helpers/endpoints in backend/routes/.
+Spotify/Last.fm HTTP calls are mocked, and tests use a temporary SQLite database, so they run offline and don’t affect real user data.
+React Native (Jest)
+
+Tests cover exported frontend services and reusable UI components.
+We also include a few lightweight screen render/interaction tests (smoke-style) to ensure screens mount and key handlers run at least once.
