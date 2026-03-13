@@ -193,27 +193,25 @@ def _tag_user_songs(user_id, headers):
     artist_id_map = {row['artist_id']: row['song_ids'] for row in artist_rows}
     artist_ids = list(artist_id_map.keys())
 
-    # calls artists in batches of 50
-    for i in range(0, len(artist_ids), 50):
-        batch = artist_ids[i:i + 50]
-        artists_response = requests.get(
-            'https://api.spotify.com/v1/artists',
-            headers=headers,
-            params={'ids': ','.join(batch)}
+    # calls each artist individually since the batch endpoint returns 403 for new apps
+    genres_written = 0
+    for artist_id_single in artist_ids:
+        artist_response = requests.get(
+            f'https://api.spotify.com/v1/artists/{artist_id_single}',
+            headers=headers
         )
-        if artists_response.status_code != 200:
+        if artist_response.status_code != 200:
+            print(f'Single artist failed: {artist_response.status_code}')
             continue
-        # loops through each artist spotify returned
-        for artist in artists_response.json().get('artists', []):
-            if not artist:
-                continue
-            artist_id = artist.get('id')
-            # looks up all song ids using the dictionary
-            for song_id in artist_id_map.get(artist_id, []):
-                # returns the genres
-                for genre in map_genres(artist.get('genres', [])):
-                    genre_id = db.get_or_create_genre(genre, 'genre')
-                    db.add_song_genre(song_id, genre_id)
+        artist = artist_response.json()
+        print(f'Artist OK: {artist.get("name")} - genres: {artist.get("genres", [])}')
+        # looks up all song ids for this artist and tags them
+        for song_id in artist_id_map.get(artist_id_single, []):
+            for genre in map_genres(artist.get('genres', [])):
+                genre_id = db.get_or_create_genre(genre, 'genre')
+                db.add_song_genre(song_id, genre_id)
+                genres_written += 1
+    print(f'Tagging done - {genres_written} genre tags written across {len(artist_ids)} artists')
     return len(artist_ids)
 
 @spotify_bp.route('/spotify/tag-songs')

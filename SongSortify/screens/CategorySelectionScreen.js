@@ -64,6 +64,7 @@ export default function CategorySelection({ navigation }) {
                 }
 
                 const filterData = await filterOptionsResponse.json();
+                console.log('filter options:', JSON.stringify(filterData));
                 if (filterOptionsResponse.ok) {
                     const dynamicGenres = (filterData.Genre || []).map((name) => ({
                         name,

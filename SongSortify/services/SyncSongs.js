@@ -1,4 +1,5 @@
-const BACKEND_URL = 'http://10.13.230.112:5001';
+import { getBackendUrl } from './backendConfig';
+
 const DEFAULT_TIMEOUT_MS = 60000;
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
@@ -28,7 +29,7 @@ export async function syncSongs(token) {
         console.log('syncing started - fetching liked songs...');
 
         // step 1: fetch and store all liked songs into the DB
-        const likedResponse = await fetchWithTimeout(`${BACKEND_URL}/spotify/liked-songs`, {
+        const likedResponse = await fetchWithTimeout(`${getBackendUrl()}/spotify/liked-songs`, {
             headers: { Authorization: `Bearer ${token}` }
         }, 120000); // 120 second timeout b/c large libraries take a while
 
@@ -51,7 +52,7 @@ export async function syncSongs(token) {
         // wrapped in its own try/catch so if tagging fails, sync still succeeds
         let taggedSongs = null;
         try {
-            const tagRes = await fetchWithTimeout(`${BACKEND_URL}/spotify/tag-songs`, {
+            const tagRes = await fetchWithTimeout(`${getBackendUrl()}/spotify/tag-songs`, {
                 headers: { Authorization: `Bearer ${token}` }
             }, 60000); // 60 second timeout - faster now b/c we removed audio features calls
             taggedSongs = await parseResponse(tagRes);
