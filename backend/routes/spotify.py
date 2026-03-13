@@ -61,8 +61,8 @@ def get_liked_songs():
         url = data.get('next') # returns URL to the next page
         params = {} # clears the params
 
-    # stores all the songs into the database
-    db.delete_user_liked_songs(user_id)
+    # build list of tuples for bulk insert
+    songs_to_insert = []
     for item in all_items:
         track = item.get('track')
         if track:
@@ -75,8 +75,12 @@ def get_liked_songs():
             year = int(str(release_date)[:4]) if str(release_date)[:4].isdigit() else None
             duration_ms = track.get('duration_ms')
             if track_id:
-                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms)
-    return jsonify({'items': all_items, 'total': len(all_items)})
+                songs_to_insert.append((track_id, title, artist, album_name, year, duration_ms))
+
+    # delete old songs and insert all new ones in one transaction
+    db.delete_user_liked_songs(user_id)
+    db.bulk_add_liked_songs(user_id, songs_to_insert)
+    return jsonify({'total': len(songs_to_insert)})
 
 # maps the songs to the vibe
 # spotify has a feature where it grab numerical values from its api which are attached to songs

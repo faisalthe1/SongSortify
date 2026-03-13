@@ -126,6 +126,17 @@ def delete_user_liked_songs(user_id):
 
         conn.execute('DELETE FROM liked_songs WHERE user_id = ?', (user_id,))
 
+
+def bulk_add_liked_songs(user_id, songs):
+    """Insert all songs in one transaction instead of one by one.
+    songs is a list of tuples: (spotify_track_id, title, artist, album, year, duration_ms)
+    """
+    with get_connection() as conn:
+        conn.executemany(
+            'INSERT INTO liked_songs (user_id, spotify_track_id, title, artist, album, year, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [(user_id,) + song for song in songs]
+        )
+
 # THIS IS FOR THE GENRE SORTING
 
 def get_or_create_genre(name, type): # name is category name, type is the type of category, like vibe or genre
