@@ -455,3 +455,23 @@ def generate():
             # matches if user picks a specific year
             if decade in filter_set or (year is not None and str(year) in filter_set):
                 matched_rows.append(song)
+
+    # genre and vibe
+    # genre and vibe handle the same
+    elif category in ('Genre', 'Vibe'):
+        # converts to llower
+        genre_type = category.lower()
+        matched_rows = db.get_songs_by_genre_filters(user_id, filters, genre_type)
+
+    # loops through each song within matched_rows and then converts it into the tracks dictionary
+    tracks = [
+        {
+            'spotify_track_id': song[2],
+            'title': song[3],
+            'artist': song[4],
+            'image': song[6],
+        }
+        for song in matched_rows
+    ]
+
+    return jsonify({'tracks': tracks, 'total': len(tracks)})
