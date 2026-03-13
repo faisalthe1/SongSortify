@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Alert, StyleSheet, Text, View, ScrollView, TouchableOpacity, FlatList, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -6,69 +6,42 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header } from '../components/Header';
 import { SettingItem } from '../components/Cards';
 import { ScreenContainer } from '../components/ScreenContainer';
-import { clearTokens, getAccessToken } from '../services/SpotifyAuth';
+import { getAccessToken } from '../services/SpotifyAuth';
 import { colors, typography } from '../themes/tokens';
 
-
-const songs = [
-    {
-        id: '1',
-        title: 'Midnight City',
-        artist: 'M83',
-        image: null
-    },
-    {
-    id: '2',
-    title: 'Weightless',
-    artist: 'Marconi Union',
-    image: null
-    },
-    {
-    id: '3',
-    title: 'Lose Yourself',
-    artist: 'Eminem',
-    image: null
-    },
-    {
-    id: '4',
-    title: 'Blinding Lights',
-    artist: 'The Weeknd',
-    image: null,
-    },
-    {
-    id: '5',
-    title: 'Mr. Brightside',
-    artist: 'The Killers',
-    image: null
-    },
-
-    {
-    id: '6',
-    title: 'Sunflower',
-    artist: 'Post Malone',
-    image: null,
-    },
-
-    {
-    id: '7',
-    title: 'Flashing Lights',
-    artist: 'Kanye West',
-    image: null,
-    },
-
-    {
-    id: '8',
-    title: 'Lemonade',
-    artist: 'Tay-K',
-    image: null,
-    }
-
-];
-
-export default function ResultsScreen ({navigation}) {
-    const [songList, setSongList] = useState(songs);
+export default function ResultsScreen ({navigation, route}) {
+    const [songList, setSongList] = useState([]);
     const [isSaving, setIsSaving] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
+    // tracks fetch
+    const [isLoading, setIsLoading] = useState(true);
+    // pulls category and filters
+    const {category, filters } = route.params;
+
+    useEffect(() => {
+        async function fetchSongs() {
+            try {
+                const token = await getAccessToken();
+                // calls backend endpoint for generating the playlist
+                const response = await fetch('http://10.13.229.136:5001/spotify/generate', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ category, filters }),
+                });
+                const data = await response.json();
+                setSongList(data.tracks);
+            } catch (err) {
+                Alert.alert('Error', 'Failed to load songs');
+                console.log('Generate error:', err.message);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchSongs();
+    }, []);
 
     const handleSaveToSpotify = async () => {
         if (isSaved || isSaving) {
