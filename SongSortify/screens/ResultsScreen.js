@@ -23,7 +23,7 @@ export default function ResultsScreen ({navigation, route}) {
             try {
                 const token = await getAccessToken();
                 // calls backend endpoint for generating the playlist
-                const response = await fetch('http://10.13.229.136:5001/spotify/generate', {
+                const response = await fetch('http://10.13.230.112:5001/spotify/generate', {
                     method: 'POST',
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -58,7 +58,7 @@ export default function ResultsScreen ({navigation, route}) {
                 // removes null id values
                 .filter(Boolean);
             // sends post request to backend to create 
-            const response = await fetch('http://10.13.229.136:5001/spotify/save-playlist', {
+            const response = await fetch('http://10.13.230.112:5001/spotify/save-playlist', {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${token}`,

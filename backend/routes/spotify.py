@@ -61,8 +61,8 @@ def get_liked_songs():
         url = data.get('next') # returns URL to the next page
         params = {} # clears the params
 
-    # stores all the songs into the database
-    db.delete_user_liked_songs(user_id)
+    # build list of tuples for bulk insert
+    songs_to_insert = []
     for item in all_items:
         track = item.get('track')
         if track:
@@ -75,8 +75,14 @@ def get_liked_songs():
             year = int(str(release_date)[:4]) if str(release_date)[:4].isdigit() else None
             duration_ms = track.get('duration_ms')
             if track_id:
-                db.add_liked_song(user_id, track_id, title, artist, album_name, year, duration_ms)
-    return jsonify({'items': all_items, 'total': len(all_items)})
+                # includes artist id when it sends back liked songs
+                artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
+                songs_to_insert.append((track_id, title, artist, artist_id, album_name, year, duration_ms))
+
+    # delete old songs and insert all new ones in one transaction
+    db.delete_user_liked_songs(user_id)
+    db.bulk_add_liked_songs(user_id, songs_to_insert)
+    return jsonify({'total': len(songs_to_insert)})
 
 # maps the songs to the vibe
 # spotify has a feature where it grab numerical values from its api which are attached to songs
@@ -175,75 +181,38 @@ def _build_year_filters(year_counts, min_count=5):
         'Iconic': exact_years
     }
 
-
+# tags user songs
 def _tag_user_songs(user_id, headers):
-    songs = db.get_liked_songs(user_id)
-    if not songs:
+    # gets the unique artists and song ids from DB
+    artist_rows = db.get_unique_artist_ids(user_id)
+    if not artist_rows:
         return 0
-
-    track_map = {song[2]: song[0] for song in songs}
-    track_ids = list(track_map.keys())
-
-    for i in range(0, len(track_ids), 100):
-        batch = track_ids[i:i+100]
-        af_response = requests.get(
-            'https://api.spotify.com/v1/audio-features',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        if af_response.status_code != 200:
-            continue
-        for af in af_response.json().get('audio_features', []):
-            if not af:
-                continue
-            song_id = track_map.get(af['id'])
-            if not song_id:
-                continue
-            for vibe in map_vibes(af):
-                genre_id = db.get_or_create_genre(vibe, 'vibe')
-                db.add_song_genre(song_id, genre_id)
-
-    artist_id_map = {}
-    for i in range(0, len(track_ids), 50):
-        batch = track_ids[i:i+50]
-        tracks_response = requests.get(
-            'https://api.spotify.com/v1/tracks',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        if tracks_response.status_code != 200:
-            continue
-        for track in tracks_response.json().get('tracks', []):
-            if not track:
-                continue
-            track_id = track.get('id')
-            song_id = track_map.get(track_id)
-            artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
-            if artist_id and song_id:
-                if artist_id not in artist_id_map:
-                    artist_id_map[artist_id] = []
-                artist_id_map[artist_id].append(song_id)
-
+    
+    # builds a map of artist_id
+    # converts list to dictionary
+    artist_id_map = {row['artist_id']: row['song_ids'] for row in artist_rows}
     artist_ids = list(artist_id_map.keys())
-    for i in range(0, len(artist_ids), 50):
-        batch = artist_ids[i:i+50]
-        artists_response = requests.get(
-            'https://api.spotify.com/v1/artists',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        if artists_response.status_code != 200:
-            continue
-        for artist in artists_response.json().get('artists', []):
-            if not artist:
-                continue
-            artist_id = artist.get('id')
-            for song_id in artist_id_map.get(artist_id, []):
-                for genre in map_genres(artist.get('genres', [])):
-                    genre_id = db.get_or_create_genre(genre, 'genre')
-                    db.add_song_genre(song_id, genre_id)
 
-    return len(songs)
+    # calls each artist individually since the batch endpoint returns 403 for new apps
+    genres_written = 0
+    for artist_id_single in artist_ids:
+        artist_response = requests.get(
+            f'https://api.spotify.com/v1/artists/{artist_id_single}',
+            headers=headers
+        )
+        if artist_response.status_code != 200:
+            print(f'Single artist failed: {artist_response.status_code}')
+            continue
+        artist = artist_response.json()
+        print(f'Artist OK: {artist.get("name")} - genres: {artist.get("genres", [])}')
+        # looks up all song ids for this artist and tags them
+        for song_id in artist_id_map.get(artist_id_single, []):
+            for genre in map_genres(artist.get('genres', [])):
+                genre_id = db.get_or_create_genre(genre, 'genre')
+                db.add_song_genre(song_id, genre_id)
+                genres_written += 1
+    print(f'Tagging done - {genres_written} genre tags written across {len(artist_ids)} artists')
+    return len(artist_ids)
 
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
