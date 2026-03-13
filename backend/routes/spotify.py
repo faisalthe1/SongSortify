@@ -132,6 +132,32 @@ def map_genres(spotify_genres): # list of genre strings the spotify returns, lik
                 matched.add(value)
     return list(matched)
 
+
+def _build_year_filters(year_counts, min_count=5):
+    decades_count = {}
+    exact_years = []
+
+    for item in year_counts:
+        year = item.get('year')
+        count = item.get('count', 0)
+        if year is None:
+            continue
+
+        decade = _year_bucket(year)
+        decades_count[decade] = decades_count.get(decade, 0) + count
+        if count >= min_count:
+            exact_years.append(str(year))
+
+    decades = sorted(
+        [label for label, count in decades_count.items() if count >= min_count and label != 'Unknown'],
+        reverse=True
+    )
+
+    return {
+        'Decades': decades,
+        'Iconic': exact_years
+    }
+
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
     # gets the token again from frontend to find the account
@@ -353,6 +379,33 @@ def get_artists():
     # db user id
     artists = db.get_user_artists(user[0])
     return jsonify({'artists': artists})
+
+
+@spotify_bp.route('/spotify/filter-options')
+def get_filter_options():
+    token = _extract_token()
+    if not token:
+        return jsonify({'error': 'Missing Authorization header'}), 401
+
+    headers = {'Authorization': f'Bearer {token}'}
+    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
+    if me_response.status_code != 200:
+        return jsonify({'error': 'Spotify auth error', 'status': me_response.status_code}), me_response.status_code
+
+    spotify_id = me_response.json().get('id')
+    user = db.get_user_by_spotify_id(spotify_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+
+    user_id = user[0]
+    genres = db.get_user_genres(user_id, min_count=5)
+    year_counts = db.get_user_year_counts(user_id)
+    years = _build_year_filters(year_counts, min_count=5)
+
+    return jsonify({
+        'Genre': genres,
+        'Year': years
+    })
 
 @spotify_bp.route('/spotify/save-playlist', methods=['POST'])
 def save_playlist():
