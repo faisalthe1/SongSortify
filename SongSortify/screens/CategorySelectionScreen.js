@@ -7,8 +7,24 @@ import { tabOptions } from '../constants/categories';
 import { ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getAccessToken } from '../services/SpotifyAuth';
+import { getBackendUrl } from '../services/backendConfig';
 
 const options = ['Vibe', 'Genre', 'Year', 'Artist'];
+const GENRE_COLORS = {
+    'Hip-Hop': '#8B4513',
+    'Pop': '#FF69B4',
+    'R&B': '#9B59B6',
+    'EDM': '#00BFFF',
+    'Rock': '#B22222',
+    'K-Pop': '#FF85C2',
+    'Lo-Fi': '#6B8E23',
+    'Jazz': '#DAA520',
+    'Country': '#8B6914',
+    'Melodic Hip-Hop': '#6A5ACD',
+    'Reggaeton': '#228B22',
+    'Afrobeats': '#FF8C00',
+    'Indie Rock': '#708090',
+};
 
 
 
@@ -22,24 +38,51 @@ export default function CategorySelection({ navigation }) {
 
     // for displaying certain artists
     const [artists, setArtists] = useState([]);
+    const [genreOptions, setGenreOptions] = useState(tabOptions.Genre);
+    const [yearOptions, setYearOptions] = useState(tabOptions.Year);
 
-    // for now, handles displaying artists
     useEffect(() => {
-        async function fetchArtists() {
+        async function fetchFilters() {
             try {
                 const token = await getAccessToken();
-                // may need to change url depending on server
-                const response = await fetch('http://10.13.229.136:5001/spotify/artists', {
-                    headers: { Authorization:   `Bearer ${token}` }
-                });
-                const data = await response.json();
-                console.log('First artist:', JSON.stringify(data.artists[0]));
-                setArtists(data.artists);
+                const backendUrl = getBackendUrl();
+
+                const [artistsResponse, filterOptionsResponse] = await Promise.all([
+                    fetch(`${backendUrl}/spotify/artists`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    }),
+                    fetch(`${backendUrl}/spotify/filter-options`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    })
+                ]);
+
+                const artistsData = await artistsResponse.json();
+                if (artistsResponse.ok) {
+                    setArtists(artistsData.artists || []);
+                } else {
+                    console.log('Error fetching artists:', artistsData?.error ?? artistsResponse.status);
+                }
+
+                const filterData = await filterOptionsResponse.json();
+                if (filterOptionsResponse.ok) {
+                    const dynamicGenres = (filterData.Genre || []).map((name) => ({
+                        name,
+                        color: GENRE_COLORS[name] || '#1DB954'
+                    }));
+
+                    setGenreOptions(dynamicGenres);
+                    setYearOptions({
+                        Decades: filterData.Year?.Decades || [],
+                        Iconic: filterData.Year?.Iconic || [],
+                    });
+                } else {
+                    console.log('Error fetching filter options:', filterData?.error ?? filterOptionsResponse.status);
+                }
             } catch (err) {
-                console.log('Error fetching artists:', err.message);
+                console.log('Error fetching filters:', err.message);
             }
         }
-        fetchArtists();
+        fetchFilters();
     }, []);
 
     // toggles options
@@ -124,7 +167,7 @@ export default function CategorySelection({ navigation }) {
             {selected === 'Genre' && (
                 <View style={styles.genreView}>
                     <View style={styles.genreGrid}>
-                        {tabOptions.Genre.map((option) => (
+                        {genreOptions.map((option) => (
                             <TouchableOpacity
                                 key={option.name}
                                 onPress={() => toggleOption(option.name)}
@@ -145,7 +188,7 @@ export default function CategorySelection({ navigation }) {
                 <View style={styles.yearView}>
                     <Text style={styles.yearLabel}>BY DECADE</Text>
                     <View style={styles.grid}>
-                        {tabOptions.Year.Decades.map((option) => (
+                        {yearOptions.Decades.map((option) => (
                             <TouchableOpacity
                                 key={option}
                                 onPress={() => toggleOption(option)}
@@ -160,7 +203,7 @@ export default function CategorySelection({ navigation }) {
                     </View>
                     <Text style={styles.yearLabel}>ICONIC YEARS</Text>
                     <View style={styles.grid}>
-                        {tabOptions.Year.Iconic.map((option) => (
+                        {yearOptions.Iconic.map((option) => (
                             <TouchableOpacity
                                 key={option}
                                 onPress={() => toggleOption(option)}

@@ -105,6 +105,25 @@ def get_liked_songs(user_id):
 def delete_user_liked_songs(user_id):
     """Clear liked songs for a user (used before re-sync from Spotify)."""
     with get_connection() as conn:
+        song_ids = [
+            row[0]
+            for row in conn.execute(
+                'SELECT id FROM liked_songs WHERE user_id = ?',
+                (user_id,)
+            ).fetchall()
+        ]
+
+        if song_ids:
+            placeholders = ','.join('?' for _ in song_ids)
+            conn.execute(
+                f'DELETE FROM song_genres WHERE song_id IN ({placeholders})',
+                song_ids
+            )
+            conn.execute(
+                f'DELETE FROM playlist_songs WHERE song_id IN ({placeholders})',
+                song_ids
+            )
+
         conn.execute('DELETE FROM liked_songs WHERE user_id = ?', (user_id,))
 
 # THIS IS FOR THE GENRE SORTING
@@ -149,6 +168,52 @@ def get_user_artists(user_id, min_count=5):
             (user_id, min_count)
         ).fetchall()
     return [{'name': row[0], 'image': row[1]} for row in rows]
+
+
+def get_user_genres(user_id, min_count=5):
+    with get_connection() as conn:
+        rows = conn.execute(
+            '''
+            SELECT g.name, COUNT(*) as count
+            FROM song_genres sg
+            JOIN genres g ON g.id = sg.genre_id
+            JOIN liked_songs ls ON ls.id = sg.song_id
+            WHERE ls.user_id = ? AND g.type = 'genre'
+            GROUP BY g.name
+            HAVING count >= ?
+            ORDER BY count DESC, g.name ASC
+            ''',
+            (user_id, min_count)
+        ).fetchall()
+    return [row[0] for row in rows]
+
+
+def get_user_year_counts(user_id, min_count=None):
+    with get_connection() as conn:
+        if min_count is None:
+            rows = conn.execute(
+                '''
+                SELECT year, COUNT(*) as count
+                FROM liked_songs
+                WHERE user_id = ? AND year IS NOT NULL
+                GROUP BY year
+                ORDER BY year DESC
+                ''',
+                (user_id,)
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                '''
+                SELECT year, COUNT(*) as count
+                FROM liked_songs
+                WHERE user_id = ? AND year IS NOT NULL
+                GROUP BY year
+                HAVING count >= ?
+                ORDER BY year DESC
+                ''',
+                (user_id, min_count)
+            ).fetchall()
+    return [{'year': row[0], 'count': row[1]} for row in rows]
 
 
 # Playlists
