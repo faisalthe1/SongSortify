@@ -69,18 +69,6 @@ The Results Page displays the generated playlist, including playlist details and
 
 The Settings Page shows users several options, account, appearance, and support options. It allows users to manage their privacy and security settings, control the app’s display mode, access help resources and legal information, and securely log out of their account.
 
-## Class Diagram
-![UML Diagram](assets/README-images/UML.drawio.png) 
-
-The class diagram represents the classes we will use in our Song Sortify project. The User class allows the user to store their user ID and username into their account information. A user can have multiple playlists since playlists belong to the user. The playlist class represents a collection of tracks where a user can add and remove songs as well as getting the songs.The track class represents an individual song and stores its attributes like title and album and year. Each track is associated with to a single artist while an artist can be associated to multiple tracks. The artist class represents the creator of the tracks and stores in the name of the artist and the genre they belong too.
-
-We introduced the sort interface to create abstract sorting behavior. As a result of this, the playlist service now relies on the interface rather than the specific sorting classes. This satisfied the open-closed principles because it allows for new strategies to be added without modifying the existing logic. 
-
-We created separate classes for sorting the genre, year, and artist and implemented a single sorting behavior. This practice incorporates the single responsibility aspect from the SOLID principles. This ensures that the class becomes isolated to solving one condition and only has one reason to be edited or changed.
-
-We made the playlist service class after recalling the SOLID principles. The addition of this class allows us to depend on the abstractions and the playlist service class instead of the playlist. By doing this, we rely on the high level module instead of the low level module.
-
-We changed the sort track to show that the sorting strategy is passed in. We also decided to add a dependency arrow from PlaylistService to the SortInterfacee to show that the Playlist service depends on abstraction as emphasized in the SOLID Principles.
 
 ![UML Diagram](assets/README-images//finaldiagram.drawio.png) 
 
