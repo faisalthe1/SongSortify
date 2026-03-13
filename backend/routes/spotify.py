@@ -214,6 +214,25 @@ def _tag_user_songs(user_id, headers):
     print(f'Tagging done - {genres_written} genre tags written across {len(artist_ids)} artists')
     return len(artist_ids)
 
+# local tagging user songs
+def _tag_user_songs_local(user_id):
+    songs = db.get_liked_songs(user_id)
+    if not songs:
+        return 0
+    
+    genres_written = 0
+    for song in songs:
+        song_id = song[0]
+        artist_name = song[4]
+        genres = ARTIST_GENRE_MAP.get(artist_name, [])
+        for genre in genres:
+            genre_id = db.get_or_create_genre(genre, 'genre')
+            db.add_song_genre(song_id, genre_id)
+            genres_written += 1
+    
+    print(f'Tagging done, {genres_written} genre tags written across {len(songs)} songs')
+    return genres_written
+
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
     # gets the token again from frontend to find the account
