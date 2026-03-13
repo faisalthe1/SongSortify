@@ -443,10 +443,10 @@ def save_playlist():
     track_headers = {'Authorization': f'Bearer {token}'}
     for i in range(0, len(uris), 100):
         batch = uris[i:i + 100]
-        add_response = requests.put(
+        add_response = requests.post(
             f'https://api.spotify.com/v1/playlists/{playlist_id}/tracks',
             headers=track_headers,
-            json={'uris': batch}
+            params={'uris': ','.join(batch)}
         )
         print(f'Track add response: {add_response.status_code} {add_response.text}')
 
