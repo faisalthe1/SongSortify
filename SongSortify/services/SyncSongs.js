@@ -1,4 +1,19 @@
 const BACKEND_URL = 'http://10.13.229.136:5001';
+const DEFAULT_TIMEOUT_MS = 60000;
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 // Backend errors may come back as JSON or plain text, so normalize both into one payload.
 async function parseResponse(response) {
@@ -19,11 +34,11 @@ export async function syncSongs(token) {
   try {
     console.log('syncing started');
 
-    const likedResponse = await fetch(`${BACKEND_URL}/spotify/liked-songs`, {
+    const likedResponse = await fetchWithTimeout(`${BACKEND_URL}/spotify/liked-songs`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
-    });
+    }, 120000);
     const likedSongs = await parseResponse(likedResponse);
 
     if (!likedResponse.ok) {
@@ -35,20 +50,29 @@ export async function syncSongs(token) {
       throw new Error(message);
     }
 
-    const tagRes = await fetch(`${BACKEND_URL}/spotify/tag-songs`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-    const taggedSongs = await parseResponse(tagRes);
+    let taggedSongs = null;
+    try {
+      const tagRes = await fetchWithTimeout(`${BACKEND_URL}/spotify/tag-songs`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }, 25000);
+      taggedSongs = await parseResponse(tagRes);
 
-    if (!tagRes.ok) {
-      const message =
-        taggedSongs?.error ??
-        taggedSongs?.message ??
-        (typeof taggedSongs === 'string' ? taggedSongs : null) ??
-        `Request failed with status ${tagRes.status}`;
-      throw new Error(message);
+      if (!tagRes.ok) {
+        const message =
+          taggedSongs?.error ??
+          taggedSongs?.message ??
+          (typeof taggedSongs === 'string' ? taggedSongs : null) ??
+          `Request failed with status ${tagRes.status}`;
+        throw new Error(message);
+      }
+    } catch (tagError) {
+      console.log('tagging skipped/slow:', tagError?.message ?? tagError);
+      taggedSongs = {
+        tagged: null,
+        status: 'pending'
+      };
     }
 
     console.log('Sync completed', taggedSongs);

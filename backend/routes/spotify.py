@@ -18,17 +18,8 @@ def _extract_token():
 def _year_bucket(year):
     if year is None:
         return 'Unknown'
-    if year >= 2020:
-        return '2020s'
-    if year >= 2010:
-        return '2010s'
-    if year >= 2000:
-        return '2000s'
-    if year >= 1990:
-        return '1990s'
-    if year >= 1980:
-        return '1980s'
-    return 'Older'
+    decade_start = (int(year) // 10) * 10
+    return f'{decade_start}s'
 
 # defined the url so the frontend will get the liked songs
 @spotify_bp.route('/spotify/liked-songs')
@@ -130,6 +121,32 @@ def map_genres(spotify_genres): # list of genre strings the spotify returns, lik
         for key, value in GENRE_MAP.items():
             if key in spotify_genre_lower:
                 matched.add(value)
+
+        # Fallback buckets for broader Spotify genres that are too generic for GENRE_MAP.
+        if any(keyword in spotify_genre_lower for keyword in ('indie', 'alternative')):
+            matched.add('Indie Rock')
+        if any(keyword in spotify_genre_lower for keyword in ('hip hop', 'hip-hop', 'rap', 'trap')):
+            matched.add('Hip-Hop')
+        if any(keyword in spotify_genre_lower for keyword in ('r&b', 'rnb', 'soul')):
+            matched.add('R&B')
+        if any(keyword in spotify_genre_lower for keyword in ('k-pop', 'kpop', 'korean pop')):
+            matched.add('K-Pop')
+        if any(keyword in spotify_genre_lower for keyword in ('reggaeton', 'latin')):
+            matched.add('Reggaeton')
+        if any(keyword in spotify_genre_lower for keyword in ('afrobeats', 'afrobeat', 'amapiano')):
+            matched.add('Afrobeats')
+        if any(keyword in spotify_genre_lower for keyword in ('lo-fi', 'lofi', 'jazzhop')):
+            matched.add('Lo-Fi')
+        if any(keyword in spotify_genre_lower for keyword in ('jazz', 'swing', 'bebop')):
+            matched.add('Jazz')
+        if any(keyword in spotify_genre_lower for keyword in ('country', 'americana')):
+            matched.add('Country')
+        if any(keyword in spotify_genre_lower for keyword in ('edm', 'electronic', 'dance', 'house', 'techno', 'trance', 'dubstep')):
+            matched.add('EDM')
+        if any(keyword in spotify_genre_lower for keyword in ('rock', 'metal', 'punk', 'grunge')):
+            matched.add('Rock')
+        if 'pop' in spotify_genre_lower and 'k-pop' not in spotify_genre_lower and 'j-pop' not in spotify_genre_lower:
+            matched.add('Pop')
     return list(matched)
 
 
@@ -158,6 +175,76 @@ def _build_year_filters(year_counts, min_count=5):
         'Iconic': exact_years
     }
 
+
+def _tag_user_songs(user_id, headers):
+    songs = db.get_liked_songs(user_id)
+    if not songs:
+        return 0
+
+    track_map = {song[2]: song[0] for song in songs}
+    track_ids = list(track_map.keys())
+
+    for i in range(0, len(track_ids), 100):
+        batch = track_ids[i:i+100]
+        af_response = requests.get(
+            'https://api.spotify.com/v1/audio-features',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if af_response.status_code != 200:
+            continue
+        for af in af_response.json().get('audio_features', []):
+            if not af:
+                continue
+            song_id = track_map.get(af['id'])
+            if not song_id:
+                continue
+            for vibe in map_vibes(af):
+                genre_id = db.get_or_create_genre(vibe, 'vibe')
+                db.add_song_genre(song_id, genre_id)
+
+    artist_id_map = {}
+    for i in range(0, len(track_ids), 50):
+        batch = track_ids[i:i+50]
+        tracks_response = requests.get(
+            'https://api.spotify.com/v1/tracks',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if tracks_response.status_code != 200:
+            continue
+        for track in tracks_response.json().get('tracks', []):
+            if not track:
+                continue
+            track_id = track.get('id')
+            song_id = track_map.get(track_id)
+            artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
+            if artist_id and song_id:
+                if artist_id not in artist_id_map:
+                    artist_id_map[artist_id] = []
+                artist_id_map[artist_id].append(song_id)
+
+    artist_ids = list(artist_id_map.keys())
+    for i in range(0, len(artist_ids), 50):
+        batch = artist_ids[i:i+50]
+        artists_response = requests.get(
+            'https://api.spotify.com/v1/artists',
+            headers=headers,
+            params={'ids': ','.join(batch)}
+        )
+        if artists_response.status_code != 200:
+            continue
+        for artist in artists_response.json().get('artists', []):
+            if not artist:
+                continue
+            artist_id = artist.get('id')
+            for song_id in artist_id_map.get(artist_id, []):
+                for genre in map_genres(artist.get('genres', [])):
+                    genre_id = db.get_or_create_genre(genre, 'genre')
+                    db.add_song_genre(song_id, genre_id)
+
+    return len(songs)
+
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
     # gets the token again from frontend to find the account
@@ -176,102 +263,12 @@ def tag_songs():
         return jsonify({'error': 'User not found'}), 404
     user_id = user[0]
 
-    # gets the liked songs based on the user
-    songs = db.get_liked_songs(user_id) # pulls tuple id[0], user_id[1], spotify_track_id[1], title[3], artist[4], album[5], year[5], duration_ms[7], added_at[8]
+    songs = db.get_liked_songs(user_id)
     if not songs:
         return jsonify({'error': 'No liked songs found'}), 404
-    
-    track_map = {song[2]: song[0] for song in songs} # creates a dictionary for the songs 'song: songid'
-    track_ids = list(track_map.keys()) # creates a list of all the songs that it pulled
 
-    # from spotify api documentation: endpoints only accept 100 songs at a time
-    # for loop splits the list into different lists essentially, with 100 songs
-    # EX: 0-99, 100-199, etc.
-    for i in range(0, len(track_ids), 100):
-        batch = track_ids[i:i+100] # grabs the current list of 100 songs
-
-        # returns the audio features function (bpm, instrumentalness, etc.)
-        af_response = requests.get(
-            'https://api.spotify.com/v1/audio-features',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        if af_response.status_code != 200:
-            continue
-        # turns into json and adds the audio features based on the song
-        # 'id': 'track1', 'energy': 0.8, 'valence': 0.3, ...
-        for af in af_response.json().get('audio_features', []): # loops through each song audio
-            # sometimes theres no audio features, will fix later
-            if not af:
-                continue
-            song_id = track_map.get(af['id']) # gets song from dictionary
-            if not song_id:
-                continue
-            for vibe in map_vibes(af):
-                genre_id = db.get_or_create_genre(vibe, 'vibe')
-                db.add_song_genre(song_id, genre_id) # links song to the vibe
-
-    # dictionary for artists to song ids
-    # useful b/c artists have multiple songs
-    artist_id_map = {}
-
-    # only accepts 50
-    for i in range(0, len(track_ids), 50):
-        batch = track_ids[i:i+50]
-        # gets the track id
-        tracks_response = requests.get(
-            'https://api.spotify.com/v1/tracks',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        if tracks_response.status_code != 200:
-            continue
-        # gets track id to look up song id in the track map and gets the artist id
-        for track in tracks_response.json().get('tracks', []):
-            if not track:
-                continue
-            track_id = track.get('id')
-            song_id = track_map.get(track_id)
-            # goes into the artists list and grabs the first artist id
-            artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
-            # ensures artist and song id are found
-            if artist_id and song_id:
-                # if the artist id isnt in the list
-                if artist_id not in artist_id_map:
-                    artist_id_map[artist_id] = []
-                # adds song id to artist id
-                artist_id_map[artist_id].append(song_id)
-
-    # unique artist ids into list
-    artist_ids = list(artist_id_map.keys())
-
-    # goes in batches, 50 artist ids
-    for i in range(0, len(artist_ids), 50):
-        batch = artist_ids[i:i+50]
-        # gets the genre data for all the 50 artists that are pulled
-        artists_response = requests.get(
-            'https://api.spotify.com/v1/artists',
-            headers=headers,
-            params={'ids': ','.join(batch)}
-        )
-        if artists_response.status_code != 200:
-            continue
-        # goes through the artists
-        for artist in artists_response.json().get('artists', []):
-            if not artist:
-                continue
-            # gets the id
-            artist_id = artist.get('id')
-            # gets all the songs by this artists within liked songs
-            for song_id in artist_id_map.get(artist_id, []):
-                # iterates through map_genres and returns something like ['Hip-Hop']
-                for genre in map_genres(artist.get('genres', [])):
-                    # creates or finds the genre within the database
-                    genre_id = db.get_or_create_genre(genre, 'genre')
-                    # links the song id the the genre
-                    db.add_song_genre(song_id, genre_id)
-
-    return jsonify({'status': 'done', 'tagged': len(songs)})
+    tagged_count = _tag_user_songs(user_id, headers)
+    return jsonify({'status': 'done', 'tagged': tagged_count})
 
 
 @spotify_bp.route('/spotify/sort/preview', methods=['POST'])
@@ -398,6 +395,11 @@ def get_filter_options():
         return jsonify({'error': 'User not found'}), 404
 
     user_id = user[0]
+    # If genres are missing (e.g., user synced liked songs but tagging has not run yet),
+    # tag on-demand so Genre filters can populate without a manual extra step.
+    if not db.get_user_genres(user_id, min_count=1):
+        _tag_user_songs(user_id, headers)
+
     genres = db.get_user_genres(user_id, min_count=5)
     year_counts = db.get_user_year_counts(user_id)
     years = _build_year_filters(year_counts, min_count=5)

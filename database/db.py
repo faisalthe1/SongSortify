@@ -105,6 +105,25 @@ def get_liked_songs(user_id):
 def delete_user_liked_songs(user_id):
     """Clear liked songs for a user (used before re-sync from Spotify)."""
     with get_connection() as conn:
+        song_ids = [
+            row[0]
+            for row in conn.execute(
+                'SELECT id FROM liked_songs WHERE user_id = ?',
+                (user_id,)
+            ).fetchall()
+        ]
+
+        if song_ids:
+            placeholders = ','.join('?' for _ in song_ids)
+            conn.execute(
+                f'DELETE FROM song_genres WHERE song_id IN ({placeholders})',
+                song_ids
+            )
+            conn.execute(
+                f'DELETE FROM playlist_songs WHERE song_id IN ({placeholders})',
+                song_ids
+            )
+
         conn.execute('DELETE FROM liked_songs WHERE user_id = ?', (user_id,))
 
 # THIS IS FOR THE GENRE SORTING

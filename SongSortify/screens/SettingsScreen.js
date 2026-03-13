@@ -61,11 +61,15 @@ export default function SettingsScreen({ navigation }) {
 
       const { likedSongs, taggedSongs } = await syncSongs(token);
       const syncedCount = likedSongs?.total ?? 0;
-      const taggedCount = taggedSongs?.tagged ?? 0;
+      const taggedCount = taggedSongs?.tagged;
+      const tagMessage =
+        taggedCount === null || taggedCount === undefined
+          ? 'Tagging is still running in the background.'
+          : `Tagged ${taggedCount} songs.`;
 
       Alert.alert(
         'Sync complete',
-        `Synced ${syncedCount} liked songs and tagged ${taggedCount} songs.`
+        `Synced ${syncedCount} liked songs. ${tagMessage}`
       );
     } catch (error) {
       Alert.alert('Sync failed', error?.message ?? 'Could not sync songs.');
