@@ -405,3 +405,31 @@ def save_playlist():
     # reutrns playlist url
     playlist_url = f'https://open.spotify.com/playlist/{playlist_id}'
     return jsonify({'playlist': playlist_id, 'playlist_url': playlist_url}), 201
+
+@spotify_bp.route('/spotify/generate', methods=['POST'])
+def generate():
+    token = _extract_token()
+    if not token:
+        return jsonify({'error': 'Missing authorization header'}), 401
+    
+    # reads json, silent=True means if its empty and returns none
+    payload = request.get_json(silent=True) or {}
+    # which tab the user was on, either vibe, genre, year, artist, etc
+    category = payload.get('category', '')
+    # list of selected items, like hip-hop, 2010s, 2000s, or drake and eminem
+    filters = payload.get('filters', [])
+
+    # gets spotify id
+    headers = {'Authorization': f'Bearer {token}'}
+    me_response = requests.get('https://api.spotify.com/v1/me', headers=headers)
+    if me_response.status_code != 200:
+        return jsonify({'error': 'Spotify auth error'}), me_response.status_code
+    spotify_id = me_response.json().get('id')
+
+    # looks at spotify id and if its not found, that means liked songs for a user isnt synced
+    user = db.get_user_by_spotify_id(spotify_id)
+    if not user:
+        return jsonify({'error': 'User isnt synced'}), 400
+    user_id = user[0]
+
+    
