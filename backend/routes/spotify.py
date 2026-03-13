@@ -432,4 +432,26 @@ def generate():
         return jsonify({'error': 'User isnt synced'}), 400
     user_id = user[0]
 
-    
+    # holds songs that is being returned by filters
+    matched_rows = []
+
+    # artists
+    if category == 'Artist':
+        # converts filters list to a set
+        filter_set = set(filters)
+        # loads db songs liked songs
+        songs = db.get_liked_songs(user_id)
+        # keeps only songs where artist name is selected
+        matched_rows = [s for s in songs if s[4] in filter_set]
+
+    # year (same as artist)
+    elif category == 'Year':
+        filter_set = set(filters)
+        songs = db.get_liked_songs(user_id)
+        for song in songs:
+            year = song[8]
+            # converts year to a decade
+            decade = _year_bucket(year)
+            # matches if user picks a specific year
+            if decade in filter_set or (year is not None and str(year) in filter_set):
+                matched_rows.append(song)
