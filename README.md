@@ -187,7 +187,19 @@ Python (pytest)
 
 Tests cover database helper functions in database/db.py and backend helpers/endpoints in backend/routes/.
 Spotify/Last.fm HTTP calls are mocked, and tests use a temporary SQLite database, so they run offline and don’t affect real user data.
+
+How to run it
+python3 -m venv .venv_test
+source .venv_test/bin/activate
+pip install -r requirements-dev.txt
+pytest -q
+
 React Native (Jest)
 
 Tests cover exported frontend services and reusable UI components.
 We also include a few lightweight screen render/interaction tests (smoke-style) to ensure screens mount and key handlers run at least once.
+
+How to run it
+cd SongSortify
+npm install
+npm test
