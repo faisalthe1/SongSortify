@@ -118,6 +118,9 @@ export default function ResultsScreen ({navigation, route}) {
 
     return (
         <ScreenContainer>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#A7A7A7', fontSize: 16 }}>Loading Songs...</Text>
+            </View>
             <Header
                 title="Preview"
                 leftAction={
