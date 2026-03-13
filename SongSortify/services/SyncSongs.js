@@ -27,13 +27,15 @@ export async function syncSongs(token) {
     try {
         console.log('syncing started - fetching liked songs...');
 
+        // step 1: fetch and store all liked songs into the DB
         const likedResponse = await fetchWithTimeout(`${BACKEND_URL}/spotify/liked-songs`, {
             headers: { Authorization: `Bearer ${token}` }
-        }, 120000);
+        }, 120000); // 120 second timeout b/c large libraries take a while
 
         console.log('liked songs response status:', likedResponse.status);
         const likedSongs = await parseResponse(likedResponse);
 
+        // if liked songs failed, throw error and stop entirely
         if (!likedResponse.ok) {
             const message =
                 likedSongs?.error ??
@@ -43,8 +45,24 @@ export async function syncSongs(token) {
             throw new Error(message);
         }
 
-        console.log('sync complete:', likedSongs?.total, 'songs');
-        return { likedSongs, taggedSongs: { tagged: null, status: 'skipped' } };
+        console.log('sync complete:', likedSongs?.total, 'songs - now tagging genres...');
+
+        // step 2: tag songs with genres using artist data from spotify
+        // wrapped in its own try/catch so if tagging fails, sync still succeeds
+        let taggedSongs = null;
+        try {
+            const tagRes = await fetchWithTimeout(`${BACKEND_URL}/spotify/tag-songs`, {
+                headers: { Authorization: `Bearer ${token}` }
+            }, 60000); // 60 second timeout - faster now b/c we removed audio features calls
+            taggedSongs = await parseResponse(tagRes);
+            console.log('tagging complete:', taggedSongs);
+        } catch (tagError) {
+            // tagging failing doesnt break the sync, genres just wont show until next sync
+            console.log('tagging skipped/slow:', tagError?.message ?? tagError);
+            taggedSongs = { tagged: null, status: 'skipped' };
+        }
+
+        return { likedSongs, taggedSongs };
 
     } catch (error) {
         console.log('syncing error:', error?.message ?? error);

@@ -77,7 +77,7 @@ def get_liked_songs():
             if track_id:
                 # includes artist id when it sends back liked songs
                 artist_id = track.get('artists', [{}])[0].get('id') if track.get('artists') else None
-                songs_to_insert.append((track_id, title, artist, album_name, year, duration_ms))
+                songs_to_insert.append((track_id, title, artist, artist_id, album_name, year, duration_ms))
 
     # delete old songs and insert all new ones in one transaction
     db.delete_user_liked_songs(user_id)
