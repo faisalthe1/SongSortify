@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 import requests
 from database import db
-from .genre_map import GENRE_MAP
+from .genre_map import GENRE_MAP, ARTIST_GENRE_MAP
 
 # used to register all routes at once
 spotify_bp = Blueprint('spotify', __name__)
@@ -214,6 +214,25 @@ def _tag_user_songs(user_id, headers):
     print(f'Tagging done - {genres_written} genre tags written across {len(artist_ids)} artists')
     return len(artist_ids)
 
+# local tagging user songs
+def _tag_user_songs_local(user_id):
+    songs = db.get_liked_songs(user_id)
+    if not songs:
+        return 0
+    
+    genres_written = 0
+    for song in songs:
+        song_id = song[0]
+        artist_name = song[4]
+        genres = ARTIST_GENRE_MAP.get(artist_name, [])
+        for genre in genres:
+            genre_id = db.get_or_create_genre(genre, 'genre')
+            db.add_song_genre(song_id, genre_id)
+            genres_written += 1
+    
+    print(f'Tagging done, {genres_written} genre tags written across {len(songs)} songs')
+    return genres_written
+
 @spotify_bp.route('/spotify/tag-songs')
 def tag_songs():
     # gets the token again from frontend to find the account
@@ -236,7 +255,8 @@ def tag_songs():
     if not songs:
         return jsonify({'error': 'No liked songs found'}), 404
 
-    tagged_count = _tag_user_songs(user_id, headers)
+    # tagged_count = _tag_user_songs(user_id, headers)
+    tagged_count = _tag_user_songs_local(user_id)
     return jsonify({'status': 'done', 'tagged': tagged_count})
 
 
@@ -367,7 +387,8 @@ def get_filter_options():
     # If genres are missing (e.g., user synced liked songs but tagging has not run yet),
     # tag on-demand so Genre filters can populate without a manual extra step.
     if not db.get_user_genres(user_id, min_count=1):
-        _tag_user_songs(user_id, headers)
+        # _tag_user_songs(user_id, headers)
+        _tag_user_songs_local(user_id)
 
     genres = db.get_user_genres(user_id, min_count=5)
     year_counts = db.get_user_year_counts(user_id)
