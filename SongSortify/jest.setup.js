@@ -21,3 +21,13 @@ jest.mock('expo-auth-session', () => {
   };
 });
 
+jest.mock('expo-constants', () => ({
+  default: {
+    expoConfig: { hostUri: '127.0.0.1:19000' }
+  }
+}));
+
+// Ignore animated warnings/noise in tests.
+jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper');
+
+
