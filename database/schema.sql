@@ -37,12 +37,24 @@ CREATE TABLE IF NOT EXISTS genres (
     type TEXT NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_genres_name_type ON genres(name, type);
+
 CREATE TABLE IF NOT EXISTS song_genres (
     song_id INTEGER NOT NULL,
     genre_id INTEGER NOT NULL,
     PRIMARY KEY (song_id, genre_id),
     FOREIGN KEY (song_id) REFERENCES liked_songs(id),
     FOREIGN KEY (genre_id) REFERENCES genres(id)
+);
+
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    selected_options TEXT,
+    matched_songs INTEGER,
+    group_count INTEGER,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS playlists (
@@ -75,3 +87,4 @@ CREATE INDEX IF NOT EXISTS idx_liked_songs_user_id ON liked_songs(user_id);
 CREATE INDEX IF NOT EXISTS idx_liked_songs_track_id ON liked_songs(spotify_track_id);
 CREATE INDEX IF NOT EXISTS idx_playlists_user_id ON playlists(user_id);
 CREATE INDEX IF NOT EXISTS idx_spotify_tokens_user_id ON spotify_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_runs_user_id ON runs(user_id);
