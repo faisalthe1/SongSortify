@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header } from '../components/Header';
 import { SettingItem } from '../components/Cards';
 import { ScreenContainer } from '../components/ScreenContainer';
-import { clearTokens } from '../services/SpotifyAuth';
+import { clearTokens, getAccessToken } from '../services/SpotifyAuth';
 import { colors, typography } from '../themes/tokens';
 
 
@@ -70,25 +70,45 @@ export default function ResultsScreen ({navigation}) {
     const [isSaving, setIsSaving] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
 
-    const handleSaveToSpotify = () => {
+    const handleSaveToSpotify = async () => {
         if (isSaved || isSaving) {
             return;
         }
 
         setIsSaving(true);
 
-        setTimeout(() => {
-            setIsSaving(false);
+        try {
+            const token = await getAccessToken();
+            const track_ids = songList
+                //  loops thru every song and pulls out the track id
+                .map(s => s.spotify_track_id)
+                // removes null id values
+                .filter(Boolean);
+            // sends post request to backend to create 
+            const response = await fetch('http://10.13.229.136:5001/spotify/save-playlist', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name: 'My SongSortify Mix', track_ids }),
+            });
+            
+            // reads json tests
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to save playlist');
+            }
+
             setIsSaved(true);
-            Alert.alert('Success', 'Playlist saved to your Spotify library!',
-            [
-                {
-                    text: 'Ok',
-                    onPress: () => navigation.navigate('Home')
-                }
-            ]
-            );
-        }, 1200);
+            Alert.alert('Success', 'Playlist saved to your Spotify library', [
+                { text: 'Ok', onPress: () => navigation.navigate('Home') }
+            ]);
+        } catch (err) {
+            Alert.alert('Error', err.message);
+        } finally {
+            setIsSaved(false);
+        }
     };
 
     const removeSong = (id) => {
