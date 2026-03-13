@@ -86,7 +86,6 @@ The class diagram represents the classes we will use in our Song Sortify project
  >     * How did you apply it? i.e. describe the change.
  >     * How did this change help you write better code?
 
-![UML Diagram](assets/README-images//backend.drawio.png) 
 
 We introduced the sort interface to create abstract sorting behavior. As a result of this, the playlist service now relies on the interface rather than the specific sorting classes. This satisfied the open-closed principles because it allows for new strategies to be added without modifying the existing logic. 
 
@@ -96,7 +95,7 @@ We made the playlist service class after recalling the SOLID principles. The add
 
 We changed the sort track to show that the sorting strategy is passed in. We also decided to add a dependency arrow from PlaylistService to the SortInterfacee to show that the Playlist service depends on abstraction as emphasized in the SOLID Principles.
 
-![UML Diagram](assets/README-images//frontend.drawio.png) 
+![UML Diagram](assets/README-images//finaldiagram.drawio.png) 
 
 Our README contains 5 main screens. A HomeScreen, LoginScreen, OptionsScreen, SettingScreens, and a ResultsScreen for the frontend of this project. These screens represent the layer of the frontend from a logical standpoint and handles the Authentication login.
 
