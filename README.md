@@ -192,10 +192,7 @@ The Dependency Inversion Principle is demonstrated through the frontend. High-le
 ### Database Setup
 Run `python database/init_db.py` from the project root to create the SQLite database.
 
- ## Testing
-
- Testing (paste into README.md)
-Unit tests
+ ## Testing and Unit tests
 We wrote unit tests to validate core backend/database logic and frontend services/components.
 
 Python (pytest)
