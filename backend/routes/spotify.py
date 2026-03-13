@@ -255,7 +255,8 @@ def tag_songs():
     if not songs:
         return jsonify({'error': 'No liked songs found'}), 404
 
-    tagged_count = _tag_user_songs(user_id, headers)
+    # tagged_count = _tag_user_songs(user_id, headers)
+    tagged_count = _tag_user_songs_local(user_id)
     return jsonify({'status': 'done', 'tagged': tagged_count})
 
 
@@ -386,7 +387,8 @@ def get_filter_options():
     # If genres are missing (e.g., user synced liked songs but tagging has not run yet),
     # tag on-demand so Genre filters can populate without a manual extra step.
     if not db.get_user_genres(user_id, min_count=1):
-        _tag_user_songs(user_id, headers)
+        # _tag_user_songs(user_id, headers)
+        _tag_user_songs_local(user_id)
 
     genres = db.get_user_genres(user_id, min_count=5)
     year_counts = db.get_user_year_counts(user_id)
