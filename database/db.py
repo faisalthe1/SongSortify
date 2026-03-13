@@ -133,7 +133,7 @@ def bulk_add_liked_songs(user_id, songs):
     """
     with get_connection() as conn:
         conn.executemany(
-            'INSERT INTO liked_songs (user_id, spotify_track_id, title, artist, album, year, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO liked_songs (user_id, spotify_track_id, title, artist, artist_id, album, year, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             [(user_id,) + song for song in songs]
         )
 
@@ -317,3 +317,16 @@ def get_songs_by_genre_filters(user_id, genre_names, genre_type):
             (user_id, genre_type, *genre_names)
         ).fetchall()
     return rows
+
+# unique artist id getter
+def get_unique_artist_ids(user_id):
+    """Returns distinct artist IDs stored during sync, skipping nulls."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            '''SELECT DISTINCT artist_id, GROUP_CONCAT(id) as song_ids
+               FROM liked_songs
+               WHERE user_id = ? AND artist_id IS NOT NULL
+               GROUP BY artist_id''',
+            (user_id,)
+        ).fetchall()
+    return [{'artist_id': row[0], 'song_ids': row[1].split(',')} for row in rows]
